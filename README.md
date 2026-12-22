@@ -7,8 +7,10 @@ and the CI/CD pipeline, so you can go straight to building features.
 There's no AI in it. It runs scripts and templates and remembers the choices you saved. Everything
 it writes stays on your disk, in plain Markdown and YAML that you can read and edit.
 
-> **Status: planning.** This repository holds the idea, the architecture standard and the build
-> plan. Nothing is implemented yet. See [the roadmap](docs/roadmap.md).
+> **Status: the MVP is written, and the Rust part isn't compiled yet.** The catalog is done and
+> checked: the stages, the document templates, Twinora's stack (React + Vite + TypeScript, FastAPI,
+> SQLite) and four hosts. Projects generated from it pass `just check`. The Rust program is written
+> but hasn't been built or tested. See [where it stands](docs/roadmap.md#where-it-stands).
 
 ---
 

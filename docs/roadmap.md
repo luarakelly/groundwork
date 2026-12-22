@@ -10,6 +10,20 @@ flowchart LR
   M6 --> M7["M7 · Feature loop"] --> M8["M8 · Learning"] --> M9["M9 · VS Code"]
 ```
 
+## Where it stands
+
+*Updated 2026-12-22.*
+
+| Part | State | How it was checked |
+|---|---|---|
+| The catalog: stages 0–9, document templates, the foundation, the FastAPI, SQLite and React + Vite + TypeScript stacks, four hosts | written | A Python model of the engine rendered the catalog from [Twinora's answers](../fixtures/answers/twinora.yaml). `just setup` and `just check` passed on four generated projects: client + server + database, client only, server only, and a static site on GitHub Pages. The Docker image of the first one built, and its server answered `/api/v1/health` and served the page. |
+| The Rust program: five crates, `init`, `stage`, `apply`, `status`, `doctor`, `versions`, `catalog outdated` | written, not compiled | Library calls were checked against each crate's source. The program hasn't been built, so `cargo fmt`, `clippy` and the tests haven't run. |
+| A green pipeline for a generated project | not yet | It needs a GitHub repository to push to. |
+| Releases with cargo-dist, JSON Schemas, act | not yet | |
+
+Next: install Rust, run `just check` here, and fix whatever doesn't compile; then push a generated
+project to GitHub and watch its pipeline.
+
 ## M0 · Plan (this repository today)
 
 - [x] The idea, what it achieves, and how it works: [README](../README.md)
