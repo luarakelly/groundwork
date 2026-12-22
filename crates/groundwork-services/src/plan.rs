@@ -14,7 +14,7 @@ use groundwork_domain::tree;
 use serde_json::Value;
 
 use crate::Ports;
-use crate::context::chosen_stacks;
+use crate::context::{chosen_stacks, with_included};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Planned {
@@ -77,7 +77,8 @@ pub fn build(
 
     let stacks = ctx["stacks"].as_object().cloned().unwrap_or_default();
     let mut roots = vec!["foundation/files/".to_string()];
-    roots.extend(chosen_stacks(catalog, &stacks).iter().map(|s| format!("stacks/{}/files/", s.id)));
+    let chosen = chosen_stacks(catalog, &stacks);
+    roots.extend(with_included(catalog, &chosen).iter().map(|s| format!("stacks/{}/files/", s.id)));
     if let Some(host) = ctx["host"]["id"].as_str().filter(|h| !h.is_empty()) {
         roots.push(format!("hosts/{host}/files/"));
     }

@@ -52,6 +52,10 @@ pub struct Stack {
     /// Stacks that must be chosen with it (SQLite's migrations run in the FastAPI server).
     #[serde(default)]
     pub requires: Vec<String>,
+    /// Stacks whose files and tools come with it: PostgreSQL in production with SQLite in tests
+    /// includes both adapters. Its own recipes replace theirs.
+    #[serde(default)]
+    pub includes: Vec<String>,
     #[serde(default)]
     pub tools: Vec<Tool>,
     #[serde(default)]
@@ -138,6 +142,7 @@ mod tests {
             reference: None,
             fits: vec!["web-app".into()],
             requires: requires.iter().map(|r| r.to_string()).collect(),
+            includes: vec![],
             tools: vec![],
             recipes: BTreeMap::new(),
         };

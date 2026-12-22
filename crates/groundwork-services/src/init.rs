@@ -208,7 +208,8 @@ fn look_up_versions(
                 stacks.insert(p.into(), answer.get(p).cloned().unwrap_or(Value::Null));
             }
             let chosen = context::chosen_stacks(catalog, &stacks);
-            let tools: Vec<_> = chosen.iter().flat_map(|s| s.tools.iter()).collect();
+            let tools: Vec<_> =
+                context::with_included(catalog, &chosen).into_iter().flat_map(|s| s.tools.iter()).collect();
             if !offline {
                 prompter.say(&format!("Looking up {} pinned versions…", tools.len()));
             }

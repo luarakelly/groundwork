@@ -1,7 +1,8 @@
 //! The context every template sees, built from the answers and the catalog.
 //!
 //! Its keys: each stage's answers (`scope`, `idea`, `use_cases`…), `project`, `app`, `app_py`,
-//! `app_title`, `parts`, `stacks`, `host`, `v` (tool → pinned version), `recipes`, `dockerfile`,
+//! `app_title`, `parts`, `stacks`, `databases` (the database engines its stacks bring: `sqlite`,
+//! `postgres`), `host`, `v` (tool → pinned version), `recipes`, `dockerfile`,
 //! `today`, `features`, `versions`, `decisions` and `stack_versions`.
 
 use std::collections::BTreeMap;
@@ -64,6 +65,19 @@ pub fn chosen_stacks<'a>(catalog: &'a Catalog, stacks: &Map<String, Value>) -> V
         .collect()
 }
 
+/// The chosen stacks and the stacks they include, once each: where the files and tools come from.
+pub fn with_included<'a>(catalog: &'a Catalog, chosen: &[&'a Stack]) -> Vec<&'a Stack> {
+    let mut out: Vec<&Stack> = Vec::new();
+    for stack in chosen {
+        for s in stack.includes.iter().filter_map(|id| catalog.stacks.get(id)).chain([*stack]) {
+            if !out.iter().any(|o| o.id == s.id) {
+                out.push(s);
+            }
+        }
+    }
+    out
+}
+
 pub fn build(
     catalog: &Catalog,
     answers: &Answers,
@@ -83,12 +97,15 @@ pub fn build(
         stacks.insert(p.to_string(), if has(p) && !id.is_empty() { json!(id) } else { Value::Null });
     }
     let chosen = chosen_stacks(catalog, &stacks);
+    let all = with_included(catalog, &chosen);
+    let databases: Vec<&str> =
+        all.iter().filter(|s| s.part == "database" && s.includes.is_empty()).map(|s| s.id.as_str()).collect();
     let host_id = s(&root, "stack.host");
     let host =
         catalog.hosts.get(host_id).cloned().unwrap_or_else(|| json!({"id": "", "secrets": [], "dockerfile": false}));
 
     let mut v = Map::new();
-    for t in catalog.foundation.tools.iter().chain(chosen.iter().flat_map(|st| st.tools.iter())) {
+    for t in catalog.foundation.tools.iter().chain(all.iter().flat_map(|st| st.tools.iter())) {
         v.insert(t.name.clone(), json!(t.version));
     }
 
@@ -115,6 +132,7 @@ pub fn build(
     ctx.insert("app_title".into(), json!(format!("{name} {}", title(app)).trim().to_string()));
     ctx.insert("parts".into(), json!(parts));
     ctx.insert("stacks".into(), Value::Object(stacks));
+    ctx.insert("databases".into(), json!(databases));
     ctx.insert(
         "dockerfile".into(),
         json!(has("server") && host.get("dockerfile").and_then(Value::as_bool).unwrap_or(false)),
