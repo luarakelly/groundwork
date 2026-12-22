@@ -1,0 +1,17 @@
+# What every project gets, whatever its stacks: the justfile, CI, Docker, ignore files and docs/ci-cd.md.
+# Each stack's `recipes` fill in the standard recipes; the names never change.
+recipe_order: [setup, dev, contracts, lint, format, typecheck, test, build, db-up, db-migrate, docker-build, docker-run, secrets, release]
+tools:
+  - { name: actions/checkout, registry: "github:actions/checkout", version: "v7.0.1" }
+  - { name: extractions/setup-just, registry: "github:extractions/setup-just", version: "v4" }
+  - { name: pnpm/action-setup, registry: "github:pnpm/action-setup", version: "v6.1.1" }
+  - { name: actions/setup-node, registry: "github:actions/setup-node", version: "v7.2.0" }
+  - { name: astral-sh/setup-uv, registry: "github:astral-sh/setup-uv", version: "v10.4.2" }
+  - { name: docker/setup-buildx-action, registry: "github:docker/setup-buildx-action", version: "v4.4.1" }
+  - { name: docker/build-push-action, registry: "github:docker/build-push-action", version: "v7.4.0" }
+  - { name: cloudflare/wrangler-action, registry: "github:cloudflare/wrangler-action", version: "v4.1.3" }
+  - { name: actions/configure-pages, registry: "github:actions/configure-pages", version: "v6.0.0" }
+  - { name: actions/upload-pages-artifact, registry: "github:actions/upload-pages-artifact", version: "v5.0.1" }
+  - { name: actions/deploy-pages, registry: "github:actions/deploy-pages", version: "v5.0.1" }
+  - { name: wrangler, registry: npm, version: "4.176.2" }
+  - { name: node, registry: none, version: "24" }

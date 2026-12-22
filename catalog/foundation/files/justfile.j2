@@ -1,0 +1,106 @@
+# {{ project.name }}: every task is one recipe, and the only place commands are written.
+# Run `just` to list them. Install just: https://just.systems
+# CI runs these same recipes (.github/workflows/ci.yml), so "passes locally" means "passes in CI".
+
+# Windows: PowerShell, allowed to run the pnpm and npm shims (for these shells only)
+set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+
+# List the recipes
+default:
+    @just --list --unsorted
+
+# --- Develop -----------------------------------------------------------------------------------
+
+# Install everything
+setup:
+{% for c in recipes.setup %}    {{ c }}
+{% endfor %}
+
+{% if parts.client and parts.server %}
+# Client on http://localhost:5173, server on :8000 (Ctrl+C stops both)
+dev:
+    pnpm --dir apps/{{ app }} exec concurrently --kill-others --names client,server "vite" "uv run uvicorn {{ app_py }}.main:create_app --factory --host 127.0.0.1 --port 8000 --reload"
+
+{% elif parts.client %}
+# The client on http://localhost:5173
+dev:
+{% for c in recipes['dev-client'] %}    {{ c }}
+{% endfor %}
+
+{% else %}
+# The server on http://localhost:8000
+dev:
+{% for c in recipes['dev-server'] %}    {{ c }}
+{% endfor %}
+
+{% endif %}
+{% if recipes.contracts %}
+# Generate each side's types from the contracts
+contracts:
+{% for c in recipes.contracts %}    {{ c }}
+{% endfor %}
+{% endif %}
+
+# --- Check (exactly what CI runs) --------------------------------------------------------------
+
+# Lint, typecheck, test and build
+check: {% if recipes.contracts %}contracts {% endif %}lint typecheck test build
+
+lint:
+{% for c in recipes.lint %}    {{ c }}
+{% else %}    @echo "Nothing to lint beyond typecheck for this stack."
+{% endfor %}
+
+# Fix what the formatter and linter can fix
+format:
+{% for c in recipes.format %}    {{ c }}
+{% else %}    @echo "No formatter for this stack yet."
+{% endfor %}
+
+typecheck:
+{% for c in recipes.typecheck %}    {{ c }}
+{% endfor %}
+
+test:
+{% for c in recipes.test %}    {{ c }}
+{% endfor %}
+
+build:
+{% for c in recipes.build %}    {{ c }}
+{% endfor %}
+{% if recipes['db-migrate'] %}
+
+# --- Database ----------------------------------------------------------------------------------
+
+# Apply the pending migrations
+db-migrate:
+{% for c in recipes['db-migrate'] %}    {{ c }}
+{% endfor %}
+{% endif %}
+{% if dockerfile %}
+
+# --- Docker ------------------------------------------------------------------------------------
+
+# Build the image CI builds and the host runs
+{% raw %}docker-build tag="{% endraw %}{{ project.slug }}-{{ app }}:local{% raw %}":
+    docker build -f infra/docker/{% endraw %}{{ app }}{% raw %}.Dockerfile -t {{ tag }} .
+
+# Run the image on http://localhost:<port>, with its data in a named volume
+docker-run port="8000" tag="{% endraw %}{{ project.slug }}-{{ app }}:local{% raw %}":
+    docker run --rm -p {{ port }}:8000 -v {% endraw %}{{ project.slug }}{% raw %}-data:/data {{ tag }}{% endraw %}
+
+{% endif %}
+
+# --- GitHub ------------------------------------------------------------------------------------
+
+# Upload the values in .env as GitHub Actions secrets (never printed)
+secrets:
+    gh secret set --env-file .env
+
+# Release: stop if anything is uncommitted, then tag v<version> and push the tag
+{% raw %}release version:
+    git diff --quiet
+    git diff --cached --quiet
+    git tag v{{ version }}
+    git push origin v{{ version }}{% endraw %}
+

@@ -1,0 +1,49 @@
+# CI/CD
+
+The same commands run on your machine and in CI: each one is a recipe in the [`justfile`](../justfile),
+and the workflows only call them.
+
+## The recipes
+
+| Recipe | What it does |
+|---|---|
+| `just setup` | install everything |
+| `just dev` | run the app locally |
+{% if recipes.contracts %}| `just contracts` | generate each side's types from the contracts |
+{% endif %}| `just check` | {% if recipes.contracts %}contracts, {% endif %}lint, typecheck, test and build: exactly what CI runs |
+| `just format` | fix what the formatter and linter can fix |
+{% if recipes['db-migrate'] %}| `just db-migrate` | apply the pending migrations |
+{% endif %}{% if dockerfile %}| `just docker-build` / `just docker-run` | build and run the image the host runs |
+{% endif %}| `just secrets` | upload `.env` to GitHub as Actions secrets |
+| `just release X.Y.Z` | tag `vX.Y.Z` and push it |
+
+## What runs where
+
+| Where | When | What |
+|---|---|---|
+| your machine | before every push | `just check` |
+| GitHub Actions (`ci.yml`) | every push to `main` and every pull request | `just setup`, `just check`{% if dockerfile %}, and the Docker image builds{% endif %} |
+{% if host.id %}| {{ host.label }} | {{ host.deploys }} | {{ host.what }} |
+{% endif %}
+
+To run the workflows themselves on your machine before pushing, use [act](https://github.com/nektos/act):
+`act -j check`.
+{% if host.id %}
+
+## Hosting: {{ host.label }}
+
+{{ host.why }}
+
+What groundwork set up: {{ host.config }}
+
+**What stays yours to do,** once:
+
+{% for step in host.checklist %}
+- [ ] {{ step }}
+{% endfor %}
+{% if host.secrets %}
+
+The deploy job needs these repository secrets: {% for s in host.secrets %}`{{ s }}`{% if not loop.last %}, {% endif %}{% endfor %}. Put them in
+`.env`, then run `just secrets`. `groundwork status` checks they're there, with `gh secret list`.
+{% endif %}
+{% endif %}

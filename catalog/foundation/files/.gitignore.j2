@@ -1,0 +1,31 @@
+# Dependencies and builds
+node_modules/
+dist/
+dist-server/
+*.tsbuildinfo
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.import_linter_cache/
+
+# Generated from the contracts by `just contracts`
+generated/
+
+# Runtime data: uploads, caches and the SQLite database
+data/
+
+# Secrets: only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# groundwork's copies of what it last wrote, used to merge your edits when a stage runs again
+.groundwork/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/

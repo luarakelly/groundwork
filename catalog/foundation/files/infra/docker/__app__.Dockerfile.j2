@@ -1,0 +1,60 @@
+{% if dockerfile %}# syntax=docker/dockerfile:1
+#
+# {{ app_title }}: one image that serves the API{% if parts.client %} and the built client{% endif %} on port 8000.
+#
+#   just docker-build      (docker build -f infra/docker/{{ app }}.Dockerfile -t {{ project.slug }}-{{ app }}:local .)
+#   just docker-run        (data in the {{ project.slug }}-data volume, at /data)
+
+ARG PYTHON_IMAGE=python:3.12-slim
+ARG UV_IMAGE=ghcr.io/astral-sh/uv:{{ v['uv'] }}
+{% if parts.client %}
+ARG NODE_IMAGE=node:{{ v['node'] }}-slim
+{% endif %}
+
+FROM ${UV_IMAGE} AS uv
+
+# ---- 1. Generate the server's models from the contracts ---------------------------------------
+FROM ${PYTHON_IMAGE} AS contracts
+COPY --from=uv /uv /bin/uv
+WORKDIR /repo/apps/{{ app }}
+COPY apps/{{ app }}/{{ app_py }}_contracts {{ app_py }}_contracts
+RUN uv tool run --from datamodel-code-generator=={{ v['datamodel-code-generator'] }} datamodel-codegen \
+      --input {{ app_py }}_contracts/openapi.yaml --input-file-type openapi \
+      --output {{ app_py }}_contracts/generated/models.py --output-model-type pydantic_v2.BaseModel \
+      --use-annotated --use-title-as-name --disable-timestamp
+{% if parts.client %}
+
+# ---- 2. Build the client ----------------------------------------------------------------------
+FROM ${NODE_IMAGE} AS client
+RUN corepack enable
+WORKDIR /repo
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/{{ app }}/package.json apps/{{ app }}/
+RUN pnpm install --frozen-lockfile
+COPY apps/{{ app }} apps/{{ app }}
+RUN pnpm --dir apps/{{ app }} exec openapi-typescript {{ app_py }}_contracts/openapi.yaml --output {{ app_py }}_contracts/generated/api.d.ts \
+ && pnpm --dir apps/{{ app }} exec vite build
+{% endif %}
+
+# ---- {% if parts.client %}3{% else %}2{% endif %}. The server, with its runtime dependencies only ------------------------------------------
+FROM ${PYTHON_IMAGE} AS server
+COPY --from=uv /uv /bin/uv
+ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1
+WORKDIR /repo
+COPY pyproject.toml uv.lock .python-version ./
+COPY apps/{{ app }}/pyproject.toml apps/{{ app }}/
+RUN uv sync --frozen --no-dev --no-install-workspace
+COPY apps/{{ app }}/src apps/{{ app }}/src
+COPY --from=contracts /repo/apps/{{ app }}/{{ app_py }}_contracts apps/{{ app }}/{{ app_py }}_contracts
+RUN uv sync --frozen --no-dev
+{% if parts.client %}
+COPY --from=client /repo/apps/{{ app }}/dist apps/{{ app }}/dist
+ENV CLIENT_DIST=/repo/apps/{{ app }}/dist
+{% endif %}
+{% if stacks.database == "sqlite" %}
+ENV DATABASE_URL=sqlite:////data/db/{{ app }}.db
+VOLUME ["/data"]
+{% endif %}
+EXPOSE 8000
+CMD ["uv", "run", "--no-sync", "uvicorn", "{{ app_py }}.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+{% endif %}

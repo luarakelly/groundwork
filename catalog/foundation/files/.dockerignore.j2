@@ -1,0 +1,16 @@
+{% if dockerfile %}# Only what the image needs reaches the build
+.git
+.github
+.groundwork
+.venv
+node_modules
+**/node_modules
+**/dist
+**/dist-server
+**/generated
+**/__pycache__
+data
+docs
+.env
+.env.*
+{% endif %}

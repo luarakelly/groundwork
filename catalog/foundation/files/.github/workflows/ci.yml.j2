@@ -1,0 +1,109 @@
+# Every push to main and every pull request: the same recipes as on your machine.
+# Each step only installs a tool or calls `just`. Every action is pinned to an exact version.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-{% raw %}${{ github.ref }}{% endraw %}
+
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@{{ v['actions/checkout'] }}
+      - uses: extractions/setup-just@{{ v['extractions/setup-just'] }}
+{% if parts.client %}
+      - uses: pnpm/action-setup@{{ v['pnpm/action-setup'] }}
+      - uses: actions/setup-node@{{ v['actions/setup-node'] }}
+        with:
+          node-version: {{ v['node'] }}
+          cache: pnpm
+{% endif %}
+{% if parts.server %}
+      - uses: astral-sh/setup-uv@{{ v['astral-sh/setup-uv'] }}
+        with:
+          enable-cache: true
+{% endif %}
+      - run: just setup
+      - run: just check
+{% if dockerfile %}
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@{{ v['actions/checkout'] }}
+      - uses: docker/setup-buildx-action@{{ v['docker/setup-buildx-action'] }}
+      - uses: docker/build-push-action@{{ v['docker/build-push-action'] }}
+        with:
+          context: .
+          file: infra/docker/{{ app }}.Dockerfile
+          push: false
+{% endif %}
+{% if host.id == "cloudflare" %}
+
+  deploy:
+    name: Deploy to Cloudflare
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@{{ v['actions/checkout'] }}
+      - uses: extractions/setup-just@{{ v['extractions/setup-just'] }}
+      - uses: pnpm/action-setup@{{ v['pnpm/action-setup'] }}
+      - uses: actions/setup-node@{{ v['actions/setup-node'] }}
+        with:
+          node-version: {{ v['node'] }}
+          cache: pnpm
+      - run: just setup
+      - run: just build
+      - uses: cloudflare/wrangler-action@{{ v['cloudflare/wrangler-action'] }}
+        with:
+          apiToken: {% raw %}${{ secrets.CLOUDFLARE_API_TOKEN }}{% endraw %}
+
+          accountId: {% raw %}${{ secrets.CLOUDFLARE_ACCOUNT_ID }}{% endraw %}
+
+          wranglerVersion: "{{ v['wrangler'] }}"
+{% elif host.id == "github-pages" %}
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: check
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: {% raw %}${{ steps.deployment.outputs.page_url }}{% endraw %}
+
+    steps:
+      - uses: actions/checkout@{{ v['actions/checkout'] }}
+      - uses: extractions/setup-just@{{ v['extractions/setup-just'] }}
+      - uses: pnpm/action-setup@{{ v['pnpm/action-setup'] }}
+      - uses: actions/setup-node@{{ v['actions/setup-node'] }}
+        with:
+          node-version: {{ v['node'] }}
+          cache: pnpm
+      - uses: actions/configure-pages@{{ v['actions/configure-pages'] }}
+      - run: just setup
+      - run: just build
+        env:
+          BASE_PATH: /{% raw %}${{ github.event.repository.name }}{% endraw %}/
+      - uses: actions/upload-pages-artifact@{{ v['actions/upload-pages-artifact'] }}
+        with:
+          path: apps/{{ app }}/dist
+      - id: deployment
+        uses: actions/deploy-pages@{{ v['actions/deploy-pages'] }}
+{% endif %}
