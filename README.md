@@ -1,0 +1,172 @@
+# groundwork
+
+**A terminal tool that takes a software project from idea to a ready foundation.** It asks you
+questions stage by stage. From your answers it writes the planning documents, the file structure
+and the CI/CD pipeline, so you can go straight to building features.
+
+There's no AI in it. It runs scripts and templates and remembers the choices you saved. Everything
+it writes stays on your disk, in plain Markdown and YAML that you can read and edit.
+
+> **Status: planning.** This repository holds the idea, the architecture standard and the build
+> plan. Nothing is implemented yet. See [the roadmap](docs/roadmap.md).
+
+---
+
+## The idea
+
+Every project used to start differently. Some were over-planned, others under-planned, and most
+stalled because the next step wasn't obvious. A repeatable process fixed that:
+
+- idea → research → architecture → foundation → implementation → documentation → reflection
+- a fixed set of planning documents (use cases, user stories, vertical slices, data model, architecture)
+- one monorepo structure with hexagonal layers, the same for every project
+
+That process has been used by hand across several projects. groundwork turns it into a tool:
+- it asks the right questions in the right order, and won't skip a stage
+- it writes the documents and the structure, so the setup takes an afternoon instead of a week
+- it remembers your preferences, so each project starts from your own way of working
+
+## What you'll achieve
+
+When you finish the setup stages, your new project has:
+
+| You get | What it is |
+|---|---|
+| **A clear scope** | what kind of project it is, its size, its platform, what's in the MVP and what isn't |
+| **Use cases** | a table plus a diagram that renders on GitHub and in VS Code |
+| **User stories** | "As a… I want… so that…", with testable Given/When/Then criteria and a priority |
+| **Page and modal mockups** | one Markdown file per page or modal, describing the layout, states and interactions |
+| **Decisions on record** | the tech stack with the reasons, and one decision record (ADR) per real decision |
+| **The file structure** | suggested from the standard. You edit it, then it's created for you. |
+| **A working foundation** | linter, formatter, type checks, tests and build all pass on the empty project |
+| **CI/CD** | a `justfile` with one command per task, GitHub Actions workflows that call it and that you can also run on your machine, and Dockerfiles for each app |
+| **A feature loop** | pick a story, plan its vertical slice, scaffold it, build it, then the next |
+
+You stop rebuilding your process every time you start something new. You get the same structure,
+the same documents and the same quality bar on every project, whatever the language.
+
+## How it works, step by step
+
+```mermaid
+flowchart LR
+  S0["0 · Scope"] --> S1["1 · Idea"] --> S2["2 · Use cases"] --> S3["3 · User stories"]
+  S3 --> S4["4 · MVP and pages"] --> S5["5 · Options"] --> S6["6 · Stack"] --> S7["7 · File system"]
+  S7 --> S8["8 · Foundation and CI/CD"] --> S9["9 · Feature loop"] --> S10["10 · Reflection"]
+  S9 -->|next feature| S9
+```
+
+Each stage asks its questions, writes its files and then stops so you can review them. You move on
+when you're happy, and you can come back to any stage later. Your answers are kept in
+`groundwork.yaml` in the project, so you can stop and continue another day.
+
+| Stage | It asks you | It writes |
+|---|---|---|
+| **0 · Scope** | new product, prototype, tool or extension? Size (small, medium, large)? Who uses it? Where does it run? How much rigour? | `docs/scope.md` |
+| **1 · Idea** | the problem, the users and their roles, the core actions as verbs, what it explicitly won't do | `README.md`, `docs/idea.md` |
+| **2 · Use cases** | each use case, one at a time: actor, goal, precondition, main flow, alternatives | `docs/features/<feature>/use-cases.md` with a diagram |
+| **3 · User stories** | the stories for each use case, their acceptance criteria and priority (M/S/C) | `docs/features/<feature>/user-stories.md` |
+| **4 · MVP and pages** | which stories are MVP, which pages and modals exist, what each one shows and does | `docs/mvp.md`, `docs/pages/<page>.md` |
+| **5 · Options** | the platform (web app, landing page, mobile, server, desktop, CLI). Languages, dark and light themes, animations, offline use, login. | `docs/architecture.md` (options section) |
+| **6 · Stack** | the language and framework for each part (client, server, contracts), from the catalog | `docs/tech-stack.md`, `docs/adr/0001-….md` |
+| **7 · File system** | nothing at first: it suggests the tree and opens it in your editor. You add, remove and rename, then confirm. | `docs/filesystem.md`, then the folders |
+| **8 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where they're published | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/<app>.Dockerfile`, `docs/ci-cd.md` |
+| **9 · Feature loop** | which story is next, then the slice: contract, data, domain, service, adapters, client, tests | `docs/features/<feature>/vertical-slices.md`, the slice's folders, optionally a GitHub issue |
+| **10 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
+
+## CI/CD: the same commands on your machine and in CI
+
+Every project gets the same three pieces:
+
+- **A `justfile`:** one recipe per task (`just lint`, `just typecheck`, `just test`, `just build`,
+  `just docker-build`…). `just check` runs exactly what CI runs, so "passes locally" means
+  "passes in CI".
+- **GitHub Actions workflows that only call `just` recipes,** so there's no second copy of the
+  commands. You can run the workflows themselves on your machine with
+  [act](https://github.com/nektos/act) before you push.
+- **Dockerfiles in `infra/docker/`,** one per deployable app (`infra/docker/<app>.Dockerfile`),
+  built with `just docker-build` and run with `just docker-run`.
+
+## One structure for every project
+
+Every generated project follows the same standard: **a monorepo with hexagonal (ports and
+adapters) layers**, where each layer has one clear responsibility and dependencies only point
+inward. The layers are defined once, without naming any language, and then mapped onto each stack.
+
+```mermaid
+flowchart LR
+  subgraph app["apps/&lt;app&gt;"]
+    direction LR
+    DA["Driving adapters<br/>routes, CLI, UI handlers"] --> IP["Inbound ports"]
+    IP --> SV["Services"]
+    SV --> D["Domain"]
+    SV --> OP["Outbound ports"]
+    DR["Driven adapters<br/>database, files, outside APIs"] -.implements.-> OP
+  end
+  C["Contracts<br/>schemas, API spec"] --- DA
+```
+
+The full standard (folders, layers, rules and the mapping for each stack) is in
+[docs/architecture-standard.md](docs/architecture-standard.md).
+
+## Languages and frameworks
+
+The first catalog covers these. Each one is a set of templates and a mapping onto the standard
+layers.
+
+| Part of the project | Available |
+|---|---|
+| **Languages** | JavaScript, TypeScript, Python, Rust, Java |
+| **Server** | Node.js with Express, Python with FastAPI, Rust, Java |
+| **Client** | React, Astro, Vite |
+| **Contracts** | JSON Schema and OpenAPI, generated into each language's types |
+
+You can combine them, for example a React + Vite client with a FastAPI server, or an Astro site
+with an Express API. The contracts keep the client and the server in agreement whatever their
+languages.
+
+## It learns from you, without AI
+
+"Learning" means saving a real example of yours and offering it next time:
+
+- **Your structure:** "I prefer this file system for a landing page". Point groundwork at a project
+  you like and save it. If you saved one before, it asks whether to update it, raises the version
+  and notes what changed. The next landing page starts from your tree.
+- **A new stack:** the catalog doesn't have it yet? Point groundwork at a project that uses it. It
+  detects what it can (build files, folder layout, linter and formatter config, CI workflows) and
+  asks you to confirm the rest: the build, test, lint and format commands, and which names should
+  become blanks. From then on the stack is a choice like any other.
+- **Global or one project:** save a preference for everything, or only for the current project.
+
+Everything you teach it is a Markdown or YAML file with a version and a changelog. You can read
+it, edit it or delete it.
+
+## Planned commands
+
+```sh
+groundwork init                    # start a new project: stage 0 onwards
+groundwork stage <name>            # run or re-run one stage (scope, idea, use-cases, ...)
+groundwork structure               # suggest the file tree and open it for editing
+groundwork apply                   # create the folders and files from the edited tree
+groundwork foundation              # set up tooling and CI/CD, check everything passes
+groundwork feature new             # the feature loop: pick a story, plan and scaffold its slice
+groundwork learn structure <name>  # save a project's structure to your catalog
+groundwork learn stack <name>      # teach it a new language or framework from a real project
+groundwork status                  # where you are: stages done, open decisions, next step
+```
+
+## How it will be built
+
+- **Rust, as one program you copy onto any machine.** It needs nothing installed first, which
+  matters because it runs before a project's stack even exists.
+- **Knowledge lives in files, not in the program.** Questions, templates, stack mappings and
+  everything you teach it are Markdown and YAML next to the program. Changing the process never
+  needs a rebuild.
+- **The tool follows its own standard.** It's a Rust workspace with one crate per layer, so
+  a layer that breaks the dependency rule doesn't compile.
+- **VS Code later:** an extension that shows the questions as forms and calls the same program.
+
+## Learn more
+
+- [The architecture standard](docs/architecture-standard.md): layers, responsibilities, rules, and
+  the mapping for each stack
+- [The roadmap](docs/roadmap.md): the step-by-step plan for building groundwork
