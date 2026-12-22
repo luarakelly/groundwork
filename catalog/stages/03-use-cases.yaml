@@ -2,8 +2,9 @@ id: use-cases
 number: 3
 title: Use cases
 intro: >-
-  Each feature gets a name and a one-letter prefix that ties its documents together: UC-A3, US-A3 and
-  slice A3 are the same piece of work. Use cases are asked one at a time; the diagram is drawn for you.
+  A feature is something users can do, not a section of the page. Each gets a name and a one-letter
+  prefix that ties its documents together: UC-B1, US-B1 and slice B1 are the same piece of work.
+  Use cases are asked one at a time; the diagram is drawn for you.
 questions:
   - id: features
     type: group
@@ -11,22 +12,86 @@ questions:
     repeat: true
     item_label: feature
     fields:
-      - { id: name, type: text, message: "The feature's name (for example: Areas)" }
-      - { id: slug, type: text, message: "Its folder name", default_from: { answer: name, filter: slug }, pattern: "^[a-z][a-z0-9-]*$" }
-      - { id: prefix, type: text, message: "Its prefix, one to three capital letters", pattern: "^[A-Z]{1,3}$", unique: true }
+      - id: name
+        type: text
+        message: "Something users can do, not a page section (for example: Booking)"
+        explain: A feature groups the use cases around one capability. "Hero section" is layout, not a feature.
+        example: "Booking"
+        max_length: 40
+      - id: slug
+        type: text
+        message: "Its folder name"
+        explain: The feature's folder under apps/<app>/docs/features/.
+        example: "booking"
+        default_from: { answer: name, filter: slug }
+        pattern: "^[a-z][a-z0-9-]*$"
+        max_length: 40
+      - id: prefix
+        type: text
+        message: "Its prefix, one to three capital letters"
+        explain: It ties the feature's documents together, UC-B1 and US-B1, and must differ between features.
+        example: "B"
+        pattern: "^[A-Z]{1,3}$"
+        unique: true
       - id: use_cases
         type: group
         message: Its use cases
         repeat: true
         item_label: use case
         fields:
-          - { id: title, type: text, message: "The use case, as a goal (for example: Search areas)" }
-          - { id: actor, type: text, message: "The actor" }
-          - { id: precondition, type: text, message: "The precondition", required: false }
-          - { id: main_flow, type: list, message: "The main flow, one step per line" }
-          - { id: alternatives, type: list, message: "The alternatives, one per line", required: false }
-          - { id: includes, type: list, message: "Use cases it always includes, by title", required: false }
-          - { id: extends, type: list, message: "Use cases it sometimes extends, by title", required: false }
+          - id: title
+            type: text
+            message: "The use case, as a goal (for example: Book a service time)"
+            explain: What the user wants to get done, from start to finish.
+            example: "Book a service time"
+            max_length: 60
+          - id: actor
+            type: select
+            message: "Who does it"
+            explain: One of the roles from stage 1.
+            example: "Customer"
+            options_from: roles
+          - id: precondition
+            type: text
+            message: "What must be true before it starts"
+            explain: The state the use case starts from.
+            example: "The customer is on the page."
+            required: false
+            max_length: 150
+          - id: main_flow
+            type: list
+            message: "The main flow, one step per line"
+            explain: The normal path, one step per line, until the goal is reached.
+            example: "taps Book · sees the free times · picks a service and a time · gets a confirmation email"
+            max_length: 150
+          - id: alternatives
+            type: list
+            message: "What happens when it goes differently, one per line"
+            explain: The other paths, such as an error or the user changing their mind.
+            example: "No suitable time: the customer calls instead."
+            required: false
+            max_length: 150
+            when: { answer: scope.rigour, contains_any: [diagrams, decisions, threats] }
+          - id: includes
+            type: list
+            message: "Use cases of this feature it always includes (pick or type their titles)"
+            explain: >-
+              A shared part several use cases always run, drawn as an include arrow: "Book a service"
+              always includes "Choose a time".
+            example: "Choose a time"
+            suggest: use_case_titles
+            required: false
+            when: { answer: scope.rigour, contains: diagrams }
+          - id: extends
+            type: list
+            message: "Is it an optional extra of another use case of this feature? Pick the one it extends"
+            explain: >-
+              An optional extra that happens only sometimes, during another use case, drawn as an
+              extend arrow: "Pay a deposit" extends "Book a service".
+            example: "Book a service"
+            suggest: use_case_titles
+            required: false
+            when: { answer: scope.rigour, contains: diagrams }
 outputs:
   - { template: use-cases.md.j2, path: "apps/{{ app }}/docs/features/{{ item.slug }}/use-cases.md", each: features }
 gate:

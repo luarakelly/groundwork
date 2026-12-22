@@ -2,8 +2,8 @@ id: user-stories
 number: 4
 title: User stories
 intro: >-
-  One story or more per use case, each with acceptance criteria written so each line can become a test,
-  and a priority: M must (the MVP), S should, C could.
+  One story or more per use case, each with acceptance criteria written so each line can become a
+  test, and a priority: M must (the MVP), S should, C could.
 questions:
   - id: stories
     type: group
@@ -11,15 +11,47 @@ questions:
     repeat: true
     item_label: story
     fields:
-      - { id: use_case, type: select, message: "Which use case is it for?", options_from: use_cases }
-      - { id: title, type: text, message: "The story's title" }
-      - { id: as_a, type: text, message: "As a…" }
-      - { id: i_want, type: text, message: "I want…" }
-      - { id: so_that, type: text, message: "so that…" }
-      - { id: criteria, type: list, message: "Its acceptance criteria (Given/When/Then), one per line" }
+      - id: use_case
+        type: select
+        message: "Which use case is it for?"
+        explain: Each story belongs to a use case, so the slice and its tests trace back to it.
+        example: "UC-B1 Book a service time"
+        options_from: use_cases
+      - id: title
+        type: text
+        message: "The story's title"
+        explain: A short name for the story.
+        example: "Book online"
+        max_length: 60
+      - id: as_a
+        type: text
+        message: "As a…"
+        explain: Who benefits; usually one of the roles.
+        example: "customer"
+        max_length: 40
+      - id: i_want
+        type: text
+        message: "I want…"
+        explain: What they want to do.
+        example: "to book an oil change online"
+        max_length: 150
+      - id: so_that
+        type: text
+        message: "so that…"
+        explain: Why. This is the value, and the part most often forgotten.
+        example: "I don't have to call during working hours"
+        max_length: 150
+      - id: criteria
+        type: list
+        message: "Its acceptance criteria (Given/When/Then), one per line"
+        explain: Each line becomes a test, so it says exactly what must happen.
+        example: "Given the booking modal is open, when I pick a free time and enter my email, then I see a confirmation"
+        max_length: 250
       - id: priority
         type: select
         message: Its priority
+        explain: "M stories are the MVP; S and C wait until after it."
+        example: "M"
         options:
           - { value: M, label: "M: must (the MVP)" }
           - { value: S, label: "S: should" }

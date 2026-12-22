@@ -1,11 +1,14 @@
 id: options
 number: 6
 title: Options
-intro: The platform and the options. They decide which later questions are asked.
+intro: The platform and the options, recommended from your scope. They decide which later questions are asked.
 questions:
   - id: platform
     type: select
     message: What's the platform?
+    explain: It decides everything after it, and starts on what your scope suggests.
+    example: "A landing page or static site"
+    recommend: platform
     options:
       - { value: web-app, label: "A web app" }
       - { value: landing-page, label: "A landing page or static site" }
@@ -17,30 +20,58 @@ questions:
   - id: server
     type: confirm
     message: Does it have its own server?
+    explain: A server of its own, beside the client. It starts on what you chose as the kind of project.
+    example: "No, for a static site"
     default: true
+    recommend: server
     when: { answer: options.platform, in: [web-app, mobile, desktop] }
   - id: database
     type: confirm
     message: Does it store data in a database?
+    explain: It starts on what the database questions in the scope decided.
+    example: "Yes, for saved bookings"
     default: true
+    recommend: has-database
     when: { answer: options.platform, in: [web-app, server, mobile, desktop] }
   - id: languages
     type: list
     message: Which languages does the interface speak?
+    explain: Translations are set up from the start, which is far cheaper than adding them later.
+    example: "Finnish · English"
     default: [English]
+    max_length: 40
     when: { answer: options.platform, not_equals: server }
   - id: themes
     type: select
     message: Themes
+    explain: Light, dark or both, so the colours are planned for each.
+    example: "Light only"
     options:
       - { value: both, label: "Light and dark, following the system" }
       - { value: light, label: "Light only" }
       - { value: dark, label: "Dark only" }
     recommended: both
     when: { answer: options.platform, not_equals: server }
-  - { id: animations, type: confirm, message: "Animations or 3D scenes?", default: false, when: { answer: options.platform, not_equals: server } }
-  - { id: offline, type: confirm, message: "Does it work offline?", default: false, when: { answer: options.platform, not_equals: server } }
-  - { id: login, type: confirm, message: "Do users log in?", default: false }
+  - id: animations
+    type: confirm
+    message: "Animations or 3D scenes?"
+    explain: Adds the animation setup, and reduced motion for those who ask for it.
+    example: "No"
+    default: false
+    when: { answer: options.platform, not_equals: server }
+  - id: offline
+    type: confirm
+    message: "Does it work offline?"
+    explain: Adds a service worker, which an installable app (a PWA) needs too.
+    example: "Yes: the opening hours and phone number work without a network."
+    default: false
+    when: { answer: options.platform, not_equals: server }
+  - id: login
+    type: confirm
+    message: "Do users log in?"
+    explain: Adds accounts and authentication.
+    example: "No"
+    default: false
 outputs:
   - { template: architecture.md.j2, path: docs/architecture.md }
 gate:

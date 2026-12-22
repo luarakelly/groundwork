@@ -2,36 +2,61 @@ id: research
 number: 2
 title: Research
 intro: >-
-  Bounded: it ends when you have enough to make the architectural decisions, not when you've read
-  everything. groundwork looks up the current version of every tool you name.
+  Bounded: it ends when you have enough to choose the architecture, not when you've read everything.
+  Each thing to find out gets links to videos and articles, and every tool's current version is
+  looked up.
 questions:
   - id: unknowns
     type: list
-    message: What don't you know yet?
-    help: One per line. An empty line finishes the list.
+    message: What do you need to find out before building? (suggested; uncheck or add)
+    explain: >-
+      Each line is a question to answer before building on it. research.md links each one to
+      video and article searches, so you can start right away.
+    example: "How to embed Google Calendar booking · how to make the site installable as an app"
+    suggest: unknowns
+    required: false
+    max_length: 120
   - id: patterns
     type: list
-    message: Which patterns apply?
+    message: Design patterns that fit (suggested from your answers; uncheck or add)
+    explain: >-
+      Known solutions you'll reuse instead of inventing. They're suggested from your answers, each
+      with how well it matches; keep the ones you'll use.
+    example: "Static single-page site · progressive web app · embedded third-party widgets"
+    suggest: patterns
     required: false
+    max_length: 80
   - id: tools
     type: list
     message: Which tools are you considering? Their current versions are looked up.
-    help: "One per line, as a name or with its registry: npm:react, pypi:fastapi, crates:clap, github:owner/repo."
+    help: "As a name or with its registry: npm:react, pypi:fastapi, crates:clap, github:owner/repo."
+    explain: "So you never start on an old version: each one is looked up on its registry."
+    example: "react · vite · typescript · vite-plugin-pwa"
     required: false
+    max_length: 80
   - id: tradeoffs
     type: text
     message: The trade-offs between them
+    explain: Why one option over another, written once, so the choice isn't argued again later.
+    example: "Static only: no server to run or pay for, but booking and reviews depend on Google."
     required: false
+    when: { answer: scope.rigour, contains: decisions }
   - id: others_tried
     type: text
     message: What have others tried, and where did they get stuck?
+    explain: Other people's mistakes are the cheapest ones to learn from.
+    example: "Other garages use page builders that are slow on phones."
     required: false
+    when: { answer: scope.rigour, contains_any: [decisions, threats] }
   - id: sources
     type: list
     message: Your sources (links, books, talks)
+    explain: Where the facts in research.md came from, so they can be checked.
+    example: "Google Calendar's help page on appointment schedules · the vite-plugin-pwa guide"
     required: false
+    when: { answer: scope.rigour, contains_any: [decisions, threats] }
 lookup_versions: tools
 outputs:
   - { template: research.md.j2, path: docs/research.md }
 gate:
-  question: Can you sketch the folder structure?
+  question: Do you know enough to choose the stack?

@@ -8,6 +8,8 @@ questions:
   - id: mvp
     type: multiselect
     message: Which stories are in the MVP? (space to choose, enter when done)
+    explain: The smallest version worth shipping. The rest waits until it's live.
+    example: "Book online · See opening hours · Call the shop"
     options_from: stories
   - id: pages
     type: group
@@ -15,20 +17,70 @@ questions:
     repeat: true
     item_label: page or modal
     fields:
-      - { id: name, type: text, message: "Its name (for example: Areas)" }
-      - { id: slug, type: text, message: "Its file name", default_from: { answer: name, filter: slug }, pattern: "^[a-z][a-z0-9-]*$" }
+      - id: name
+        type: text
+        message: "Its name (for example: Home)"
+        explain: Each page or modal gets its own document in docs/pages/.
+        example: "Home"
+        max_length: 40
+      - id: slug
+        type: text
+        message: "Its file name"
+        explain: The document's file name.
+        example: "home"
+        default_from: { answer: name, filter: slug }
+        pattern: "^[a-z][a-z0-9-]*$"
+        max_length: 40
       - id: kind
         type: select
         message: Is it a page or a modal?
+        explain: A modal opens over a page and has no URL of its own.
+        example: "A modal, for the booking"
         options: [{ value: page, label: A page }, { value: modal, label: A modal }]
         recommended: page
-      - { id: url, type: text, message: "Its URL, and what the URL holds (search, filters, selection)", required: false }
-      - { id: layout, type: list, message: "Layout: what's on it, most important first, one per line" }
-      - { id: loading, type: text, message: "While it loads, the user sees…" }
-      - { id: empty, type: text, message: "When there's nothing yet, the user sees…" }
-      - { id: error, type: text, message: "When something fails, the user sees…" }
-      - { id: normal, type: text, message: "Normally, the user sees…" }
-      - { id: interactions, type: list, message: "What each control does, one per line" }
+      - id: url
+        type: text
+        message: "Its URL, and what the URL holds (search, filters, selection)"
+        explain: What the URL keeps lets a link or a refresh bring the same view back.
+        example: "/ (the booking modal: /#booking)"
+        required: false
+        max_length: 120
+      - id: layout
+        type: list
+        message: "Layout: what's on it, most important first, one per line"
+        explain: The order of importance decides what's at the top, and what comes first on a phone.
+        example: "logo and Book button · services · opening hours and map · testimonials"
+        max_length: 120
+      - id: loading
+        type: text
+        message: "While it loads, the user sees…"
+        explain: The loading state. Every page has one, even a fast one.
+        example: "The page at once; the booking modal shows a spinner while the calendar loads."
+        max_length: 200
+      - id: empty
+        type: text
+        message: "When there's nothing yet, the user sees…"
+        explain: The empty state, the one most often forgotten.
+        example: "No reviews yet: the testimonials section is hidden."
+        max_length: 200
+      - id: error
+        type: text
+        message: "When something fails, the user sees…"
+        explain: The error state, with what the user can do next.
+        example: "The calendar doesn't load: \"Booking isn't available right now, call us\"."
+        max_length: 200
+      - id: normal
+        type: text
+        message: "Normally, the user sees…"
+        explain: The page working as intended.
+        example: "The full page, with free times in the booking modal."
+        max_length: 200
+      - id: interactions
+        type: list
+        message: "What each control does, one per line"
+        explain: Every button and link, so nothing is guessed while coding.
+        example: "Book opens the booking modal · the phone number calls the shop"
+        max_length: 150
       - id: mockup_elements
         type: group
         message: Elements from the mockup
@@ -36,10 +88,17 @@ questions:
         required: false
         item_label: element
         fields:
-          - { id: name, type: text, message: "The element" }
+          - id: name
+            type: text
+            message: "The element"
+            explain: Something in your design that a later feature builds.
+            example: "Online payment"
+            max_length: 60
           - id: status
             type: select
             message: Built now?
+            explain: Built now, or shown disabled with Coming soon until its feature is built.
+            example: "Coming soon"
             options:
               - { value: now, label: "Built now" }
               - { value: coming-soon, label: "Shown disabled, with Coming soon: a later feature owns it" }

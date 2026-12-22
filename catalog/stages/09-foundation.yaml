@@ -9,12 +9,17 @@ questions:
     type: text
     message: "The GitHub repository, as owner/name"
     help: Leave it empty to set it up later.
+    explain: The repository is created private, the foundation is pushed to it, and its first pipeline is watched.
+    example: "luarakelly/valkeakosken-autohuolto"
+    pattern: "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
     required: false
   - id: protect_main
     type: confirm
     message: "Once the pipeline is green, protect main (changes only through pull requests, with the checks passing)?"
+    explain: Worth it in a team; alone, it only slows you down.
+    example: "No, when you work alone"
     default: false
 outputs: []
 gate:
   check: foundation
-  question: Does just check pass, and did the first push run a green pipeline?
+  question: "Run the foundation now: just setup, just check, the first commit and, with a repository, the push?"

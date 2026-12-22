@@ -5,17 +5,67 @@ intro: >-
   Only the stacks that fit your platform and parts are offered. Each choice records its reason, and
   every version is looked up again now.
 questions:
-  - { id: client, type: select, message: "The client", options_from: "stacks:client", when: { answer: parts.client, equals: true } }
-  - { id: client_reason, type: text, message: "Why this client stack?", when: { answer: parts.client, equals: true } }
-  - { id: server, type: select, message: "The server", options_from: "stacks:server", when: { answer: parts.server, equals: true } }
-  - { id: server_reason, type: text, message: "Why this server stack?", when: { answer: parts.server, equals: true } }
-  - { id: database, type: select, message: "The database", options_from: "stacks:database", when: { answer: parts.database, equals: true } }
-  - { id: database_reason, type: text, message: "Why this database?", when: { answer: parts.database, equals: true } }
-  - { id: host, type: select, message: "Where does it run?", options_from: hosts, required: false }
-  - { id: host_reason, type: text, message: "Why there?", required: false, when: { answer: stack.host, not_equals: "" } }
+  - id: client
+    type: select
+    message: "The client"
+    explain: The technology the interface is built with. Only the stacks that fit are offered.
+    example: "React + Vite + TypeScript"
+    options_from: "stacks:client"
+    when: { answer: parts.client, equals: true }
+  - id: client_reason
+    type: text
+    message: "Why this client stack?"
+    explain: The reason becomes a decision record, so the choice can be defended later.
+    example: "A fast static build, and the team knows React."
+    max_length: 200
+    when: { answer: parts.client, equals: true }
+  - id: server
+    type: select
+    message: "The server"
+    explain: The technology the server is built with.
+    example: "FastAPI"
+    options_from: "stacks:server"
+    when: { answer: parts.server, equals: true }
+  - id: server_reason
+    type: text
+    message: "Why this server stack?"
+    explain: The reason becomes a decision record.
+    example: "Typed endpoints and an OpenAPI contract for free."
+    max_length: 200
+    when: { answer: parts.server, equals: true }
+  - id: database
+    type: select
+    message: "The database"
+    explain: Only the databases that fit the server are offered.
+    example: "SQLite"
+    options_from: "stacks:database"
+    when: { answer: parts.database, equals: true }
+  - id: database_reason
+    type: text
+    message: "Why this database?"
+    explain: The reason becomes a decision record.
+    example: "One server and a few writers: a file is enough."
+    max_length: 200
+    when: { answer: parts.database, equals: true }
+  - id: host
+    type: select
+    message: "Where does it run?"
+    explain: Adds the host's deploy configuration. It starts on the first host you chose in the scope.
+    example: "Cloudflare Pages"
+    options_from: hosts
+    recommend: host
+    required: false
+  - id: host_reason
+    type: text
+    message: "Why there?"
+    explain: The reason becomes a decision record.
+    example: "Free for a static site, with the company's own domain."
+    required: false
+    max_length: 200
+    when: { answer: stack.host, not_equals: "" }
 lookup_versions: stacks
 outputs:
   - { template: tech-stack.md.j2, path: docs/tech-stack.md }
   - { template: adr.md.j2, path: "docs/adr/{{ item.file }}", each: decisions }
 gate:
-  question: Is each choice the one you'd defend, with its reason written down?
+  question: Is each choice the one you'd defend?
