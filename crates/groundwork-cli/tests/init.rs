@@ -129,7 +129,11 @@ fn your_edits_survive_a_new_version() {
 fn a_missing_answer_is_named() {
     let tmp = tempfile::tempdir().unwrap();
     let answers = tmp.path().join("answers.yaml");
-    fs::write(&answers, "groundwork: 1\nanswers:\n  scope:\n    kind: new-product\n").unwrap();
+    fs::write(
+        &answers,
+        "groundwork: 1\nanswers:\n  scope:\n    complexity: landing\n    size: small\n    kind: frontend\n",
+    )
+    .unwrap();
     groundwork(tmp.path())
         .args(["init", "project", "--skip-gate", "--answers"])
         .arg(&answers)

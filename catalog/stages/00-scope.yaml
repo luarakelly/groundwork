@@ -2,70 +2,176 @@ id: scope
 number: 0
 title: Scope
 intro: >-
-  Before the idea: what kind of project this is and how much process it deserves. Over-engineering a
-  small project costs as much as under-engineering a large one.
+  Before the idea: how complex and how big the project is, who uses it, where it's published, and
+  how much process it deserves. Over-engineering a small project costs as much as under-engineering
+  a large one.
 questions:
+  - id: complexity
+    type: select
+    message: How complex do you expect it to be?
+    explain: >-
+      The number of pages is the quickest measure of complexity. It decides how much structure the
+      client gets: one page needs no router, many pages need navigation, shared layouts and state.
+    example: "About 2-5 pages (basic): a small booking site with a page per service."
+    options:
+      - { value: landing, label: "A single landing page" }
+      - { value: basic, label: "About 2-5 pages (basic)" }
+      - { value: medium, label: "About 6-15 pages (medium)" }
+      - { value: high, label: "More than 15 pages (high)" }
+    recommended: basic
+  - id: size
+    type: select
+    message: How big do you expect it to be?
+    explain: >-
+      Size decides the folder structure: a small project keeps its core layers in one package, a
+      medium one has a package per layer, a large one several apps sharing packages.
+    example: "Small: one app, a handful of features, a few thousand lines."
+    options:
+      - { value: small, label: "Small: under 10k lines, 1-5 features" }
+      - { value: medium, label: "Medium: 10k-50k lines, 6-15 features" }
+      - { value: large, label: "Large: over 50k lines, more than 15 features" }
+    recommended: small
   - id: kind
     type: select
     message: What kind of project is it?
+    explain: >-
+      Which parts it has. A frontend runs in the browser only; a backend is a server or API; full
+      stack is both. The later stages offer only the stacks that fit.
+    example: "Frontend: a static site where booking is an embedded Google Calendar."
     options:
-      - { value: new-product, label: A new product }
-      - { value: prototype, label: A prototype }
-      - { value: internal-tool, label: An internal tool }
-      - { value: replacement, label: A replacement for something that exists }
-      - { value: extension, label: An extension of something that exists }
-    recommended: new-product
-  - id: users
+      - { value: frontend, label: "Frontend: it runs in the browser" }
+      - { value: backend, label: "Backend: a server or an API" }
+      - { value: fullstack, label: "Full stack: a frontend and its own server" }
+    recommended: fullstack
+  - id: db_keeps
+    type: confirm
+    message: Does it keep data that must still be there tomorrow (accounts, bookings, posts)?
+    explain: Data kept between visits needs a database. Data that only lives in the page while it's open doesn't.
+    example: "Yes: bookings are saved. No: a calculator that forgets everything when closed."
+    default: true
+    when: { answer: scope.kind, in: [backend, fullstack] }
+  - id: db_concurrent
+    type: confirm
+    message: Will many people write data at the same time?
+    explain: >-
+      SQLite lets one writer in at a time, which is plenty for a small team. Many simultaneous
+      writers (a shop on sale day, a chat) need a database server such as PostgreSQL.
+    example: "No: a few staff update the menu. Yes: hundreds of customers book at once."
+    default: false
+    when: { answer: scope.db_keeps, equals: true }
+  - id: db_scale
+    type: confirm
+    message: Will it run on more than one server, or need managed backups and replicas?
+    explain: >-
+      SQLite is a file on one machine. Several servers sharing data, or a host that backs up and
+      replicates for you, means a database server.
+    example: "No: one small server. Yes: two app servers behind a load balancer."
+    default: false
+    when: { answer: scope.db_keeps, equals: true }
+  - id: db_local
+    type: confirm
+    message: Should it also run on one machine or in tests without a database server?
+    explain: >-
+      With a database server in production, SQLite can still serve development and tests, so nobody
+      needs PostgreSQL installed to run the project. That's "both".
+    example: "Yes: tests run anywhere with SQLite, production uses PostgreSQL."
+    default: true
+    when: { answer: scope.db_keeps, equals: true }
+  - id: database
     type: select
-    message: Who uses it?
+    message: The database, from your answers (change it if you know better)
+    explain: >-
+      Recommended from the three answers before: SQLite until many writers or several servers call
+      for PostgreSQL; both when it must also run without a database server.
+    example: "SQLite: one server, a few people writing."
+    recommend: database
     options:
-      - { value: just-me, label: "Just me" }
-      - { value: a-few, label: "A few people" }
-      - { value: many, label: "Many users, writing at the same time" }
-      - { value: public, label: "The public, with their own data" }
-    recommended: a-few
+      - { value: sqlite, label: "SQLite: one file, nothing to run beside the app" }
+      - { value: postgres, label: "PostgreSQL: a database server, for many writers or several servers" }
+      - { value: both, label: "Both: SQLite on your machine and in tests, PostgreSQL in production" }
+    when: { answer: scope.db_keeps, equals: true }
+  - id: users
+    type: multiselect
+    message: Who uses it? (space to choose, enter when done)
+    explain: >-
+      Visitors only read; signed-in users have accounts and their own data; admins manage the
+      content or the users. Accounts bring login, permissions and privacy into the project.
+    example: "Visitors only: a company site where anyone can read and book."
+    options:
+      - { value: visitors, label: "Visitors: anyone, without an account" }
+      - { value: signed-in, label: "Signed-in users: they have an account and their own data" }
+      - { value: admins, label: "Admins: they manage the content or the users" }
   - id: owner
     type: text
-    message: Who owns it and approves trade-offs?
+    message: Who has the final word when goals conflict?
+    help: For your own project, that's you.
+    explain: >-
+      Every project trades one good thing for another: the deadline against a feature, a shortcut
+      against a cleaner design. One named person decides, so those choices don't stall.
+    example: "me · the client, with me deciding the technical side · the product owner"
     default: me
-  - id: runs
-    type: select
-    message: Where does it run?
+    max_length: 80
+  - id: publish
+    type: multiselect
+    extras: true
+    message: Where will it be published? (space to choose; type to add another service)
+    explain: >-
+      Every project is published somewhere: a host for a site or server, a registry for an image or
+      a library, a release for a tool. The pipeline publishes to what you choose here.
+    example: "Cloudflare for a static site; Docker Hub and Railway for a server; npm for a library."
     options:
-      - { value: my-machine, label: "On one machine" }
-      - { value: hosted, label: "Hosted, on the internet" }
-      - { value: both, label: "Both: locally, and hosted later" }
-    recommended: hosted
+      - { value: cloudflare, label: "Cloudflare Pages" }
+      - { value: github-pages, label: "GitHub Pages" }
+      - { value: render, label: "Render" }
+      - { value: railway, label: "Railway" }
+      - { value: docker-hub, label: "Docker Hub: an image" }
+      - { value: ssh, label: "My own server, over SSH" }
+      - { value: npm, label: "npm: a library or a command-line tool" }
+      - { value: github-releases, label: "GitHub Releases: binaries of a tool" }
+    max_length: 40
+  - id: has_deadline
+    type: confirm
+    message: Is there a deadline?
+    explain: A deadline shrinks the MVP to what fits before it.
+    example: "Yes: the shop wants the site before the spring tyre season."
+    default: false
   - id: deadline
     type: text
-    message: Is there a deadline?
-    help: Leave it empty if there isn't one.
-    required: false
+    message: The deadline
+    help: As YYYY-MM-DD.
+    explain: The date the first version must be live.
+    example: "2027-02-28"
+    format: date
+    when: { answer: scope.has_deadline, equals: true }
   - id: risks
     type: multiselect
-    message: What's risky? (space to choose, enter when done)
+    extras: true
+    message: What's risky? (space to choose; type to add your own)
+    explain: >-
+      Each risk gets attention early: sensitive data means privacy work, outside services need a
+      plan for when they're down, and decisions that can't be undone get a decision record.
+    example: "Outside services: the booking depends on Google Calendar."
     options:
       - { value: sensitive-data, label: "Sensitive data (personal, financial, health)" }
       - { value: outside-services, label: "Outside services it depends on" }
       - { value: irreversible, label: "Decisions that can't be undone later" }
     required: false
+    max_length: 80
   - id: rigour
-    type: select
-    message: How rigorous should the documents be?
+    type: multiselect
+    message: Which documents should it have? (space to choose)
+    explain: >-
+      Notes are always written. Diagrams add the use-case diagram with its include and extend links;
+      decision records write down why each choice was made; a threat analysis is for real users and
+      real data. Fewer documents means fewer questions later.
+    example: "Notes and decision records, for a small client site."
     options:
-      - { value: light, label: "Short notes: a low-risk tool" }
-      - { value: standard, label: "Notes, diagrams and decision records" }
-      - { value: strict, label: "All of that, plus a threat analysis: real users or real data" }
-    recommended: standard
-  - id: size
-    type: select
-    message: How big will it be?
-    options:
-      - { value: small, label: "Small: 5k-9k lines, one app; the core layers can share one package" }
-      - { value: medium, label: "Medium: 10k-50k lines, a modular monolith, one package per layer" }
-      - { value: large, label: "Large: 50k+ lines, several apps and pipelines, shared packages" }
-    recommended: small
+      - { value: notes, label: "Notes" }
+      - { value: diagrams, label: "Diagrams" }
+      - { value: decisions, label: "Decision records" }
+      - { value: threats, label: "A threat analysis" }
+    default: [notes, decisions]
 outputs:
   - { template: scope.md.j2, path: docs/scope.md }
 gate:
-  question: Can you say what kind of application this is, how big it is, and who approves trade-offs?
+  question: Is this the project you mean?
