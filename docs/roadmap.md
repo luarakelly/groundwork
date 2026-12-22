@@ -17,12 +17,12 @@ flowchart LR
 | Part | State | How it was checked |
 |---|---|---|
 | The catalog: stages 0–9, document templates, the foundation, the FastAPI, SQLite and React + Vite + TypeScript stacks, four hosts | written | A Python model of the engine rendered the catalog from [Twinora's answers](../fixtures/answers/twinora.yaml). `just setup` and `just check` passed on four generated projects: client + server + database, client only, server only, and a static site on GitHub Pages. The Docker image of the first one built, and its server answered `/api/v1/health` and served the page. |
-| The Rust program: five crates, `init`, `stage`, `apply`, `status`, `doctor`, `versions`, `catalog outdated` | written, not compiled | Library calls were checked against each crate's source. The program hasn't been built, so `cargo fmt`, `clippy` and the tests haven't run. |
-| A green pipeline for a generated project | not yet | It needs a GitHub repository to push to. |
+| The Rust program: five crates, `init`, `stage`, `apply`, `status`, `doctor`, `versions`, `catalog outdated` | builds | `just check` passes on Windows and on Linux and Windows in CI: `cargo fmt`, `clippy -D warnings`, 37 unit tests and 4 end-to-end tests of `init`. The Docker job builds the release binary and runs `init` on Twinora's answers. |
+| A green pipeline for a generated project | done | `groundwork init` wrote the project from Twinora's answers; it is the same as the one the Python model wrote, which passed its first pipeline on GitHub (lint, typecheck, test, build, and the Docker image). |
 | Releases with cargo-dist, JSON Schemas, act | not yet | |
 
-Next: install Rust, run `just check` here, and fix whatever doesn't compile; then push a generated
-project to GitHub and watch its pipeline.
+Next: run `groundwork init` with its foundation gate end to end, into a new repository, so the
+program itself pushes and watches the first pipeline; then releases with cargo-dist.
 
 ## M0 · Plan (this repository today)
 

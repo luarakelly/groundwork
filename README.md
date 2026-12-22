@@ -7,10 +7,10 @@ and the CI/CD pipeline, so you can go straight to building features.
 There's no AI in it. It runs scripts and templates and remembers the choices you saved. Everything
 it writes stays on your disk, in plain Markdown and YAML that you can read and edit.
 
-> **Status: the MVP is written, and the Rust part isn't compiled yet.** The catalog is done and
-> checked: the stages, the document templates, Twinora's stack (React + Vite + TypeScript, FastAPI,
-> SQLite) and four hosts. Projects generated from it pass `just check`. The Rust program is written
-> but hasn't been built or tested. See [where it stands](docs/roadmap.md#where-it-stands).
+> **Status: the MVP builds and passes its tests.** The catalog has the stages, the document
+> templates, Twinora's stack (React + Vite + TypeScript, FastAPI, SQLite) and four hosts. `groundwork
+> init` writes a project from Twinora's answers that passes `just check`, and its pipeline is green on
+> GitHub. See [where it stands](docs/roadmap.md#where-it-stands).
 
 ---
 
