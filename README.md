@@ -40,6 +40,7 @@ When you finish the setup stages, your new project has:
 | **The file structure** | suggested from the standard. You edit it, then it's created for you. |
 | **A working foundation** | linter, formatter, type checks, tests and build all pass on the empty project |
 | **CI/CD** | a `justfile` with one command per task, GitHub Actions workflows that call it and that you can also run on your machine, and Dockerfiles for each app |
+| **Hosting and a database** | deploy config for Railway, Render, Cloudflare or GitHub Pages, and PostgreSQL both on your machine and in production |
 | **A feature loop** | pick a story, plan its vertical slice, scaffold it, build it, then the next |
 
 You stop rebuilding your process every time you start something new. You get the same structure,
@@ -69,7 +70,7 @@ when you're happy, and you can come back to any stage later. Your answers are ke
 | **5 · Options** | the platform (web app, landing page, mobile, server, desktop, CLI). Languages, dark and light themes, animations, offline use, login. | `docs/architecture.md` (options section) |
 | **6 · Stack** | the language and framework for each part (client, server, contracts), from the catalog | `docs/tech-stack.md`, `docs/adr/0001-….md` |
 | **7 · File system** | nothing at first: it suggests the tree and opens it in your editor. You add, remove and rename, then confirm. | `docs/filesystem.md`, then the folders |
-| **8 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where they're published | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/<app>.Dockerfile`, `docs/ci-cd.md` |
+| **8 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where each app is hosted | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/`, the host's config (`railway.json`, `render.yaml` or `wrangler.jsonc`), `docs/ci-cd.md` |
 | **9 · Feature loop** | which story is next, then the slice: contract, data, domain, service, adapters, client, tests | `docs/features/<feature>/vertical-slices.md`, the slice's folders, optionally a GitHub issue |
 | **10 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
 
@@ -85,6 +86,26 @@ Every project gets the same three pieces:
   [act](https://github.com/nektos/act) before you push.
 - **Dockerfiles in `infra/docker/`,** one per deployable app (`infra/docker/<app>.Dockerfile`),
   built with `just docker-build` and run with `just docker-run`.
+
+## Hosting and database
+
+groundwork asks where each app runs and writes that host's configuration:
+
+| The app | Host | Use it for |
+|---|---|---|
+| **has a server** | [Railway](https://railway.com) | client projects and serious projects |
+| **has a server** | [Render](https://render.com) | experiments |
+| **is static** (no server) | [Cloudflare](https://www.cloudflare.com) or [GitHub Pages](https://pages.github.com) | landing pages, docs, sites built ahead of time |
+
+The database is always **PostgreSQL**:
+
+- **On your machine:** in Docker, started with `just db-up` and reachable only from your computer.
+  Data is kept in a Docker volume.
+- **In production:** the host's managed PostgreSQL, on Railway or Render.
+- **The same everywhere:** the app reads one `DATABASE_URL`. Migrations are plain SQL files, run
+  with `just db-migrate`, the same way locally, in CI and on deploy.
+
+Deploys go through CI: the live app is updated only after the checks on `main` pass.
 
 ## One structure for every project
 
@@ -119,6 +140,8 @@ layers.
 | **Server** | Node.js with Express, Python with FastAPI, Rust, Java |
 | **Client** | React, Astro, Vite |
 | **Contracts** | JSON Schema and OpenAPI, generated into each language's types |
+| **Database** | PostgreSQL |
+| **Hosting** | Railway or Render (with a server), Cloudflare or GitHub Pages (static) |
 
 You can combine them, for example a React + Vite client with a FastAPI server, or an Astro site
 with an Express API. The contracts keep the client and the server in agreement whatever their

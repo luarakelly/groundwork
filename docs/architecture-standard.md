@@ -22,12 +22,13 @@ first real file exists.**
 | `apps/<app>/` | one application: its client and/or its server | always |
 | `packages/<name>/` | code shared by two or more apps or pipelines. Moved here only when a second user exists. | later |
 | `pipelines/<stage>/` | background processing: one folder and one entry point per stage, cached by its input | the app turns uploads or data into something in the background |
-| `infra/docker/` | one Dockerfile per deployable app (`<app>.Dockerfile`) and local service config. Never app code. | it's deployable |
-| `data/` (git-ignored) | runtime data: database, uploads, cache. Its location comes from an environment variable. | the app stores files or data |
+| `infra/docker/` | one Dockerfile per deployable app (`<app>.Dockerfile`), and `compose.yaml` for local services such as PostgreSQL. Never app code. | it's deployable, or it has a database |
+| `data/` (git-ignored) | runtime files: uploads, cache. Its location comes from an environment variable. The database lives in PostgreSQL, not here. | the app stores files |
 | `tests/fixtures/` | small, repeatable test data, plus one script that generates it (fixed seeds, under 1 MB each) | always |
 | `docs/` | `architecture.md`, `filesystem.md`, `tech-stack.md`, `ci-cd.md`, `adr/NNNN-<title>.md` | always |
 | `justfile` | every task as one recipe: the only place commands are written | always |
 | `.github/workflows/` | GitHub Actions workflows that only call `just` recipes | always |
+| host config | `railway.json` (Railway), `render.yaml` (Render), `wrangler.jsonc` (Cloudflare). GitHub Pages needs only a workflow. | it's deployed |
 
 Inside an app, `docs/README.md` holds the app's scope, its "out of scope" list, the feature index,
 the build order and the definition of done. Each feature gets five documents in
@@ -57,7 +58,7 @@ through ports.
 | **Ports** | `<app>_contracts/<feature>/ports/` | interfaces. *Inbound:* the use cases the core offers. *Outbound:* what the core needs from outside (storage, clock, IDs, messaging, outside services). | domain |
 | **Services** | `services/<feature>/` | carry out the use cases: implement inbound ports, apply domain rules, call outbound ports | domain, ports |
 | **Driving adapters** | `api/` (`routes`, `controllers`, `middleware`) | turn the outside world into calls: HTTP routes, CLI commands, message consumers | inbound ports, contracts |
-| **Driven adapters** | `adapters/outbound/` (`db`, `storage`, `messaging`…) | implement outbound ports with real technology | ports, domain |
+| **Driven adapters** | `adapters/outbound/` (`db/postgres/{connection,migrator,migrations,daos}`, `storage`, `messaging`…) | implement outbound ports with real technology | ports, domain |
 | **Background workers** | `background_workers/` | jobs that run outside a request. Only when needed. | services, ports |
 | **Composition root** | `dependencies/` | the only place that knows everything: binds each port to its adapter, reads config | everything |
 
@@ -105,7 +106,7 @@ so the client and the server always agree, whatever their languages. Errors use
 
 Tests live in `tests/`, never next to the source, and mirror the source folders:
 - **Unit tests** use fakes (in-memory implementations of the ports).
-- **Adapters** get integration tests against the real thing (a real database, real temp folders).
+- **Adapters** get integration tests against the real thing: a real PostgreSQL (the Docker one locally, a service container in CI) and real temp folders.
 - **One end-to-end test per slice.**
 - **The acceptance criteria are the tests:** each Given/When/Then line becomes one test, named
   after the story's ID.
@@ -151,7 +152,7 @@ Every project uses the same three pieces, whatever its stack:
 
 | Piece | Rule |
 |---|---|
-| **`justfile`** | The only place commands are written. Standard recipes: `setup`, `dev`, `lint`, `typecheck`, `test`, `build`, `check` (runs lint, typecheck, test and build: exactly what CI runs), `contracts` (generate types), `e2e`, `docker-build`, `docker-run`. A stack adds recipes; it never renames these. |
+| **`justfile`** | The only place commands are written. Standard recipes: `setup`, `dev`, `lint`, `typecheck`, `test`, `build`, `check` (runs lint, typecheck, test and build: exactly what CI runs), `contracts` (generate types), `e2e`, `db-up`, `db-migrate`, `docker-build`, `docker-run`, `deploy`. A stack adds recipes; it never renames these. |
 | **GitHub Actions** | Workflows in `.github/workflows/` only install the tools and call `just` recipes. `ci.yml` runs `just check` on every push and pull request. A publish workflow builds and pushes Docker images. Every action is pinned to an exact version. |
 | **Running CI locally** | `just check` before every push. To run the workflows themselves on your machine, use [act](https://github.com/nektos/act), so a workflow change can be tried before it reaches GitHub. |
 | **Docker** | One `infra/docker/<app>.Dockerfile` per deployable app, built with `just docker-build` and run with `just docker-run`. Images are multi-stage: build in one stage, run from a small runtime stage. |
@@ -159,14 +160,36 @@ Every project uses the same three pieces, whatever its stack:
 Each stack's catalog entry fills in what the standard recipes run (for example `cargo clippy` or
 `ruff check` for `lint`). The recipe names stay the same in every project.
 
-## 5. Naming
+## 5. Hosting and database
+
+| The app | Host | Use it for | Config | How it deploys |
+|---|---|---|---|---|
+| has a server | **Railway** | client projects and serious projects | `railway.json` | builds `infra/docker/<app>.Dockerfile`; redeploys `main` only after CI passes |
+| has a server | **Render** | experiments | `render.yaml` (Blueprint) | builds the same Dockerfile; redeploys `main` after CI passes; a preview app per pull request |
+| is static | **Cloudflare** | static sites, with room for a little server logic at the edge later | `wrangler.jsonc` | a workflow step runs `wrangler deploy` after CI passes |
+| is static | **GitHub Pages** | the simplest static hosting, for example docs | a workflow only | a workflow publishes the build after CI passes |
+
+**PostgreSQL is the database for every project that has one:**
+
+| Where | How |
+|---|---|
+| **Your machine** | `infra/docker/compose.yaml` runs PostgreSQL, published only on `127.0.0.1`, with data in a named volume and a health check. `just db-up` starts it. |
+| **CI** | a PostgreSQL service container, so adapter tests run against the real database |
+| **Production** | the host's managed PostgreSQL (Railway or Render) |
+| **Everywhere** | the app reads one `DATABASE_URL`. Migrations are plain, numbered SQL files in `adapters/outbound/db/postgres/migrations/`, run by `just db-migrate` locally, in CI and on deploy. |
+
+Secrets (database passwords, host tokens) live only in a git-ignored `.env`, with a committed
+`.env.example`, and in the host's and GitHub's secret settings. They are never written in a file
+that's committed.
+
+## 6. Naming
 
 - **Folder names:** docs and client folders use `-` (`scene-viewer`). Python packages use `_`
   (`scene_viewer`). There are no spaces in names.
 - **File names:** each language's own convention, for example `PascalCase.tsx` for components and
   `kebab-case.ts` for other modules.
 
-## 6. Sizes
+## 7. Sizes
 
 The layers stay the same at every size. Only how many of them get their own package changes:
 

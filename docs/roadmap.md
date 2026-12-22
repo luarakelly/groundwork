@@ -108,10 +108,16 @@ be set up end to end.
   with act.
 - Write one `infra/docker/<app>.Dockerfile` per deployable app, and check `just docker-build`
   works.
-- Write `docs/ci-cd.md`: what runs where, and how to run it locally.
+- Ask where each app is hosted and write that host's config: Railway (`railway.json`) or Render
+  (`render.yaml`) for apps with a server, and Cloudflare (`wrangler.jsonc`) or GitHub Pages for
+  static apps. Deploys run only after CI passes.
+- For apps with a database: PostgreSQL in `infra/docker/compose.yaml` for local work, a PostgreSQL
+  service container in CI, the host's managed PostgreSQL in production, and the `db-up` and
+  `db-migrate` recipes.
+- Write `docs/ci-cd.md`: what runs where, how to run it locally, and how each app deploys.
 
-**Done when:** `just check` and the workflows (run with act) pass on the empty project, and its
-first push runs a green pipeline.
+**Done when:** `just check` and the workflows (run with act) pass on the empty project, its first
+push runs a green pipeline, and the empty app is live on the chosen host.
 
 ## M7 · Feature loop
 
