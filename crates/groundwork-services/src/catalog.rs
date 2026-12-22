@@ -65,5 +65,9 @@ pub fn load_catalog(store: &dyn CatalogStore, yaml: &dyn Yaml) -> Result<Catalog
             suggestions.insert(name.to_string(), file.suggestions);
         }
     }
-    Ok(Catalog { stages, stacks, hosts, foundation, suggestions })
+    let feature = match store.read("feature.yaml") {
+        Some(_) => Some(load(store, yaml, "feature.yaml")?),
+        None => None,
+    };
+    Ok(Catalog { stages, stacks, hosts, foundation, suggestions, feature })
 }

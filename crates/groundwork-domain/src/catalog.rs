@@ -75,6 +75,8 @@ pub struct Catalog {
     pub foundation: Foundation,
     /// `catalog/suggest/<name>.yaml`: what `suggest: <name>` offers.
     pub suggestions: BTreeMap<String, Vec<Suggestion>>,
+    /// `catalog/feature.yaml`: a feature's own scope, asked when one is added to an existing project.
+    pub feature: Option<Stage>,
 }
 
 impl Catalog {
@@ -148,6 +150,7 @@ mod tests {
             hosts: BTreeMap::new(),
             foundation: Foundation { recipe_order: vec![], tools: vec![] },
             suggestions: BTreeMap::new(),
+            feature: None,
         };
         assert_eq!(catalog.stacks_for("server", "web-app", &[]).len(), 1);
         assert!(catalog.stacks_for("server", "cli", &[]).is_empty());

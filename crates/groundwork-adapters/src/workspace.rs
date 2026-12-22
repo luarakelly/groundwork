@@ -36,6 +36,16 @@ impl Workspace for Folder {
     fn exists(&self, rel: &str) -> bool {
         self.root.join(rel).exists()
     }
+
+    fn remove(&self, rel: &str) -> Result<()> {
+        let path = self.root.join(rel);
+        match fs::remove_file(&path) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
+                Err(e).with_context(|| format!("deleting {}", path.display()))
+            }
+            _ => Ok(()),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -49,5 +59,8 @@ mod tests {
         ws.write("a/b/c.md", "x\r\ny\n").unwrap();
         assert_eq!(ws.read("a/b/c.md").as_deref(), Some("x\ny\n"));
         assert!(ws.exists("a/b"));
+        ws.remove("a/b/c.md").unwrap();
+        ws.remove("a/b/c.md").unwrap();
+        assert!(!ws.exists("a/b/c.md"));
     }
 }

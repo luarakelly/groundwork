@@ -636,6 +636,7 @@ mod tests {
             hosts: BTreeMap::new(),
             foundation: Foundation { recipe_order: vec![], tools: vec![] },
             suggestions: BTreeMap::new(),
+            feature: None,
         }
     }
 

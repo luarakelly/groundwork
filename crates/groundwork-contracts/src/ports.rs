@@ -88,6 +88,8 @@ pub trait Workspace {
     fn read(&self, rel: &str) -> Option<String>;
     fn write(&self, rel: &str, text: &str) -> Result<()>;
     fn exists(&self, rel: &str) -> bool;
+    /// Deletes a file; one that isn't there is fine.
+    fn remove(&self, rel: &str) -> Result<()>;
 }
 
 /// The template engine. Templates see `ctx`, plus the filters `label`, `article` and `slug`.
