@@ -164,13 +164,17 @@ to end. **Done when (all):** every stack above is in the catalog and passes its 
 - Ask where each app is hosted and write that host's config: Railway (`railway.json`) or Render
   (`render.yaml`) for apps with a server, and Cloudflare (`wrangler.jsonc`) or GitHub Pages for
   static apps. Deploys run only after CI passes.
+- Creating the host account, linking the repository and adding the tokens stay yours to do:
+  groundwork writes them as a checklist in `docs/ci-cd.md`, and checks the repository's secrets
+  exist with `gh secret list`.
 - For apps with a database, PostgreSQL or SQLite. PostgreSQL: `infra/docker/compose.yaml` for
   local work, a service container in CI, the host's managed PostgreSQL in production, and `db-up`.
   SQLite: a file in `data/db/` and a persistent disk in production. Both: the `db-migrate` recipe.
 - Write `docs/ci-cd.md`: what runs where, how to run it locally, and how each app deploys.
 
-**Done when:** `just check` and the workflows (run with act) pass on the empty project, its first
-push runs a green pipeline, and the empty app is live on the chosen host.
+**Done when:** `just check` and the workflows (run with act) pass on the empty project, and its
+first push runs a green pipeline. Once you've done the host's checklist, the empty app goes live on
+the next push.
 
 ## M7 · Feature loop
 
@@ -179,7 +183,7 @@ push runs a green pipeline, and the empty app is live on the chosen host.
   Client, Tests.
 - Write the slice into `docs/features/<feature>/vertical-slices.md` and create its folders and
   empty test files, each test named after its acceptance criterion.
-- Optionally open it as a GitHub issue.
+- Optionally open it as a GitHub issue, with `gh issue create`.
 - Finishing a feature leads to the documentation and reflection stages.
 
 **Done when:** you can go from a story to a scaffolded slice, and on to the next one.
@@ -188,9 +192,11 @@ push runs a green pipeline, and the empty app is live on the chosen host.
 
 - `groundwork learn structure <name>`: save a real project's tree as a preference, or update the
   one you saved before (with a version and a changelog).
-- `groundwork learn stack <name>`: detect a new stack from a real project (build files, layout,
-  configs, CI), ask you to confirm the commands and which names become blanks, and add it to the
-  catalog.
+- `groundwork learn stack <name>`: a guided capture of a new stack from a real project. It
+  recognises what it can (build files such as `pom.xml` or `pyproject.toml`, the layout, linter and
+  formatter configs, CI workflows), then asks you for the rest: the commands, and which names
+  become blanks. Your answers are most of the work; the detection only fills in the defaults.
+- A learned stack joins the catalog only once a project set up from it passes `just check`.
 - Global or one-project scope. Everything learned is a file you can read, edit or delete.
 
 **Done when:** a structure or stack you taught it shows up as the suggestion in the next project.

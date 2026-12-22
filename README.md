@@ -110,7 +110,9 @@ from the scope:
   Migrations are plain, numbered SQL files, run with `just db-migrate`, the same way locally, in CI
   and on deploy.
 
-Deploys go through CI: the live app is updated only after the checks on `main` pass.
+Deploys go through CI: the live app is updated only after the checks on `main` pass. Creating the
+host account, linking the repository and adding the tokens stay yours to do: groundwork writes them
+as a checklist and checks the secrets are there.
 
 ## One structure for every project
 
@@ -164,9 +166,10 @@ languages.
   you like and save it. If you saved one before, it asks whether to update it, raises the version
   and notes what changed. The next landing page starts from your tree.
 - **A new stack:** the catalog doesn't have it yet? Point groundwork at a project that uses it. It
-  detects what it can (build files, folder layout, linter and formatter config, CI workflows) and
-  asks you to confirm the rest: the build, test, lint and format commands, and which names should
-  become blanks. From then on the stack is a choice like any other.
+  recognises what it can (build files, folder layout, linter and formatter config, CI workflows)
+  and asks you for the rest: the build, test, lint and format commands, and which names should
+  become blanks. It's a guided capture: your answers are most of it. Once a project set up from it
+  passes its checks, the stack is a choice like any other.
 - **Global or one project:** save a preference for everything, or only for the current project.
 
 Everything you teach it is a Markdown or YAML file with a version and a changelog. You can read
