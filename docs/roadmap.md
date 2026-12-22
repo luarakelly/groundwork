@@ -37,13 +37,33 @@ Set up the tool itself on the standard: a Cargo workspace with one crate per lay
 | `groundwork-adapters` | driven adapters | terminal prompts, file system, template engine, YAML store, git |
 | `groundwork-cli` | driving adapter and composition root | the commands, wiring each port to its adapter |
 
+The libraries, with the versions checked on 2026-12-22 (check them again when M1 starts):
+
+| For | Library |
+|---|---|
+| commands | `clap` 4.6 |
+| prompts: choices, text, yes/no, opening your editor | `inquire` 0.9 |
+| templates | `minijinja` 3.1 |
+| YAML | `serde-saphyr` 3.1 (`serde_yaml` is deprecated, and its fork `serde_yml` is unmaintained) |
+| schemas for `groundwork.yaml` and the catalog | `schemars` 1.2 |
+| the default catalog, built into the program | `rust-embed` 8.14 |
+| your catalog folder on each operating system | `etcetera` 0.11 |
+| tests | `insta` 1.49 (snapshots), `assert_cmd` 2.2, `tempfile` 3.27 |
+| releases from tags | `cargo-dist` 0.34 |
+| the repo's own tooling | `just` 1.60, rustfmt, clippy, cargo-nextest, cargo-deny, `act` 0.2.99 |
+
+git, gh, just, Docker and act are run as commands, behind ports, not used as libraries.
+
 - Formatter, linter, tests and build all pass on the empty workspace.
 - A `justfile` with the standard recipes. `just check` runs them all.
 - A GitHub Actions workflow that calls `just check` on every push, and that runs locally with act.
 - A Dockerfile in `infra/docker/` that builds the tool, so it's tested the way it ships.
-- Unit tests use fakes for every port, so stages can be tested without a terminal.
+- Releases built from git tags with cargo-dist, with installers for Windows, macOS and Linux.
+- Tests use the real file system, in temporary folders. Only the prompts are replaced: an answers
+  file stands in for the terminal, so stages can be tested without one.
+- `groundwork doctor` checks that git, gh, just, Docker and act are installed.
 
-**Done when:** `groundwork --help` runs, and CI is green.
+**Done when:** `groundwork --help` and `groundwork doctor` run, and CI is green.
 
 ## M2 · Questions
 
@@ -52,6 +72,11 @@ A question engine driven by YAML files, not code.
 - Question types: one choice, several choices, text, number, yes/no, and "open my editor".
 - A question can depend on an earlier answer (for example, server questions appear only if the
   project has a server).
+- The question files use aegent's format: a choice with options and a recommended one, or text.
+- Answers come from the terminal or from an answers file (`groundwork init --answers <file>`). A
+  JSON mode for the VS Code extension uses the same questions (M9).
+- `groundwork.yaml` and the question files have a JSON Schema, so VS Code checks and autocompletes
+  them.
 - Answers are saved in `groundwork.yaml` after each stage. `groundwork status` shows where you are.
 - Stages run in order, and you can re-run any of them.
 - The first stages: **0 · Scope** and **1 · Idea**.

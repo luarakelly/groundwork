@@ -176,6 +176,7 @@ it, edit it or delete it.
 
 ```sh
 groundwork init                    # start a new project: stage 0 onwards
+groundwork init --answers <file>   # the same, with the answers read from a file
 groundwork stage <name>            # run or re-run one stage (scope, idea, use-cases, ...)
 groundwork structure               # suggest the file tree and open it for editing
 groundwork apply                   # create the folders and files from the edited tree
@@ -184,15 +185,25 @@ groundwork feature new             # the feature loop: pick a story, plan and sc
 groundwork learn structure <name>  # save a project's structure to your catalog
 groundwork learn stack <name>      # teach it a new language or framework from a real project
 groundwork status                  # where you are: stages done, open decisions, next step
+groundwork doctor                  # check git, gh, just, Docker and act are installed
 ```
 
 ## How it will be built
 
 - **Rust, as one program you copy onto any machine.** It needs nothing installed first, which
-  matters because it runs before a project's stack even exists.
+  matters because it runs before a project's stack even exists. Releases are built from git tags,
+  with installers for Windows, macOS and Linux.
 - **Knowledge lives in files, not in the program.** Questions, templates, stack mappings and
-  everything you teach it are Markdown and YAML next to the program. Changing the process never
-  needs a rebuild.
+  everything you teach it are Markdown and YAML. The default catalog is built into the program, and
+  your own catalog folder overrides it, so it's still one file to install, and changing the process
+  never needs a rebuild.
+- **Every file it reads has a schema.** `groundwork.yaml` and the catalog files come with a JSON
+  Schema, so VS Code checks and autocompletes them, long before the extension exists.
+- **Three ways to answer.** In the terminal, from an answers file (`groundwork init --answers
+  answers.yaml`, for tests, CI and repeat setups), or as JSON for the VS Code extension. The
+  questions are the same in all three.
+- **It uses the tools you already have.** git, gh, just, Docker and act run as commands, with the
+  logins you already have. `groundwork doctor` checks they're installed.
 - **The tool follows its own standard.** It's a Rust workspace with one crate per layer, so
   a layer that breaks the dependency rule doesn't compile.
 - **VS Code later:** an extension that shows the questions as forms and calls the same program.
