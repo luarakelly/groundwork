@@ -19,7 +19,7 @@ flowchart LR
 - [ ] Decision records: Rust, the catalog format, the template engine
 
 **The MVP:** milestones M1 to M4, plus Twinora's stack (a React + Vite + TypeScript client, a
-FastAPI server, PostgreSQL) through M5 and M6. It's done when `groundwork init` takes a new
+FastAPI server, SQLite) through M5 and M6. It's done when `groundwork init` takes a new
 project from nothing to a repository with its documents and file tree, `just check` passing and a
 green pipeline on GitHub.
 
@@ -123,8 +123,8 @@ commands (install, build, test, lint, format).
 
 | Order | Stacks |
 |---|---|
-| First (the MVP) | Twinora's: TypeScript with React + Vite, Python with FastAPI, PostgreSQL |
-| Then | Node.js + Express, Astro, SQLite |
+| First (the MVP) | Twinora's: TypeScript with React + Vite, Python with FastAPI, SQLite |
+| Then | PostgreSQL, Node.js + Express, Astro |
 | Then | JavaScript and Vite without a framework, as variants of the TypeScript and React templates |
 | Last | Rust, Java |
 
@@ -149,8 +149,8 @@ versions. Two things guard it:
   crates.io, and lists the ones that are behind. This is the research stage's rule (check the
   current version of every tool you name) as a command.
 
-**Done when (MVP):** a React + Vite client with a FastAPI server and PostgreSQL can be set up end
-to end. **Done when (all):** every stack above is in the catalog and passes its checks.
+**Done when (MVP):** a React + Vite client with a FastAPI server and SQLite can be set up end to
+end. **Done when (all):** every stack above is in the catalog and passes its checks.
 
 ## M6 · Foundation and CI/CD
 

@@ -142,13 +142,14 @@ The catalog grows one stack at a time. Each one is a set of templates and a mapp
 standard layers, and each must pass its own checks before it's offered.
 
 **The first stack is Twinora's:** a React + Vite + TypeScript client, a FastAPI server and
-PostgreSQL. Twinora is the project the standard came from, so its setup is the reference the
-templates are taken from. The others follow it, in this order:
+SQLite. Twinora is the project the standard came from, so its setup is the reference the templates
+are taken from. PostgreSQL comes right after, behind the same repository ports, as Twinora plans
+it. The others follow, in this order:
 
 | Order | Stacks |
 |---|---|
-| **First (the MVP)** | TypeScript with React + Vite, Python with FastAPI, PostgreSQL |
-| **Then** | Node.js with Express, Astro, SQLite |
+| **First (the MVP)** | TypeScript with React + Vite, Python with FastAPI, SQLite |
+| **Then** | PostgreSQL, Node.js with Express, Astro |
 | **Then** | JavaScript and Vite without a framework, as variants of the TypeScript and React templates |
 | **Last** | Rust and Java servers |
 | **Always** | contracts as JSON Schema and OpenAPI, generated into each language's types |
