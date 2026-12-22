@@ -597,6 +597,7 @@ dependencies = [
  "groundwork-domain",
  "groundwork-services",
  "predicates",
+ "serde_json",
  "tempfile",
 ]
 

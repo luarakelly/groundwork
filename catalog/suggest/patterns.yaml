@@ -1,0 +1,79 @@
+# Design patterns, suggested in stage 2 from the words in your earlier answers, each with how well it
+# matches. A keyword counts when a word in your answers starts with it; a strong keyword nearly
+# decides it alone; `when` offers a pattern only where it can apply.
+suggestions:
+  - name: Static single-page site
+    why: one page of HTML, CSS and a little script, with nothing to run on a server
+    strong: [landing, single page, one page, single-page]
+    keywords: [static, company, information, opening hours, portfolio, frontend]
+  - name: Progressive web app
+    why: installable on a phone's home screen, and working offline
+    strong: [pwa, installable, install]
+    keywords: [offline, phone, mobile, home screen]
+  - name: Embedded third-party widgets
+    why: booking, maps or reviews from a service, behind one small adapter each
+    strong: [embed, widget, google calendar, google maps]
+    keywords: [calendar, map, review, youtube, booking, outside-services]
+  - name: Modals for interactions
+    why: forms and details open over the page instead of on new pages
+    strong: [modal, modals]
+    keywords: [popup, dialog, overlay]
+  - name: Mobile-first responsive layout
+    why: designed for the phone first, then widened
+    strong: [mobile-first, responsive]
+    keywords: [phone, mobile, tablet, customer, visitors]
+  - name: Structured data for search engines
+    why: schema.org data so search results show the business, its hours and reviews
+    strong: [seo, structured data]
+    keywords: [google, search, local, business, opening hours]
+  - name: Internationalisation
+    why: every text through translations, from the start
+    strong: [i18n, multilingual, translation]
+    keywords: [language, finnish, english, swedish]
+  - name: Hexagonal architecture (ports and adapters)
+    why: the core knows no database or framework; adapters do the input and output
+    strong: [hexagonal, ports and adapters]
+    keywords: [server, api, database, integration, backend, fullstack]
+    when: { answer: scope.kind, in: [backend, fullstack] }
+  - name: Contract-first API
+    why: the OpenAPI contract is written first, and the client's types come from it
+    strong: [openapi, contract]
+    keywords: [api, endpoint, client, fullstack]
+    when: { answer: scope.kind, in: [backend, fullstack] }
+  - name: Repository
+    why: one interface per kind of data, so the storage can change
+    strong: [repository]
+    keywords: [database, save, store, data, sqlite, postgres]
+    when: { answer: scope.db_keeps, equals: true }
+  - name: Adapter for each outside service
+    why: Google, Stripe or a mail service behind an interface of your own, faked in tests
+    strong: [outside-services, integration]
+    keywords: [google, stripe, email, payment, calendar, external, api]
+  - name: Session or token authentication
+    why: how a signed-in user is recognised on each request
+    strong: [login, log in, sign in, signed-in]
+    keywords: [account, password, profile]
+    when: { answer: scope.users, contains: signed-in }
+  - name: Role-based access control
+    why: what each role may see and do, checked in one place
+    strong: [admins, admin, permission]
+    keywords: [role, manage, moderator]
+    when: { answer: scope.users, contains: admins }
+  - name: Background jobs
+    why: slow work such as emails, imports and reports runs outside the request
+    strong: [queue, background job]
+    keywords: [email, import, export, report, nightly, schedule]
+    when: { answer: scope.kind, in: [backend, fullstack] }
+  - name: Observer and events
+    why: parts react to what happened without calling each other directly
+    strong: [real-time, realtime, live, event]
+    keywords: [notify, notification, subscribe, chat]
+  - name: Client-side state store
+    why: shared state for many pages, such as filters, a cart or a selection
+    strong: [state, cart]
+    keywords: [dashboard, filter, selection, shared]
+    when: { answer: scope.complexity, in: [medium, high] }
+  - name: Pagination
+    why: long lists come in pages, not all at once
+    strong: [pagination, infinite scroll]
+    keywords: [list, feed, results, search, catalogue]

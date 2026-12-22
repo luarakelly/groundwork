@@ -13,6 +13,7 @@ use groundwork_domain::answers::{Answers, lookup, validate};
 use groundwork_domain::catalog::Catalog;
 use groundwork_domain::labels::Labels;
 use groundwork_domain::stage::Stage;
+use groundwork_domain::text::url_encode;
 use groundwork_domain::{stage_key, tree};
 use serde_json::{Value, json};
 
@@ -120,6 +121,9 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
 
         let report = write(ports, &catalog, &mut state, &labels, &today)?;
         prompter.say(&format!("{} · {}: {}", stage.number, stage.title, report.summary()));
+        if stage.id == "research" && !already_passed {
+            say_research_links(prompter, &state.answers[&stage.id]);
+        }
         let stop = !report.conflicts.is_empty();
         for c in &report.conflicts {
             prompter.say(&format!("  conflict in {c}: resolve the markers, then run groundwork apply"));
@@ -160,6 +164,21 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
     }
     outcome.finished = true;
     Ok(outcome)
+}
+
+/// Where to start finding out each thing research named: a video search and an article search.
+fn say_research_links(prompter: &mut dyn Prompter, research: &Value) {
+    let unknowns: Vec<&str> = research["unknowns"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    if unknowns.is_empty() {
+        return;
+    }
+    prompter.say("Where to start finding out (also in docs/research.md):");
+    for u in unknowns {
+        let q = url_encode(u);
+        prompter.say(&format!(
+            "  · {u}\n      videos:   https://www.youtube.com/results?search_query={q}\n      articles: https://www.google.com/search?q={q}"
+        ));
+    }
 }
 
 /// Research's tools and the Stack stage's pins get their current versions, once.

@@ -76,7 +76,8 @@ pub fn rank(list: &[Suggestion], text: &str, root: &Value) -> Vec<Ranked> {
     out
 }
 
-/// Every text in a value, one per line: the words suggestions are matched against.
+/// Every text in a value, one per line: the words suggestions are matched against. What the
+/// project won't do (`wont_do`) is left out: "no user accounts" is no reason to suggest sign-in.
 pub fn words(value: &Value) -> String {
     let mut out = String::new();
     collect(value, &mut out);
@@ -90,7 +91,7 @@ fn collect(value: &Value, out: &mut String) {
             out.push('\n');
         }
         Value::Array(items) => items.iter().for_each(|v| collect(v, out)),
-        Value::Object(map) => map.values().for_each(|v| collect(v, out)),
+        Value::Object(map) => map.iter().filter(|(k, _)| *k != "wont_do").for_each(|(_, v)| collect(v, out)),
         _ => {}
     }
 }
@@ -133,5 +134,6 @@ mod tests {
     #[test]
     fn words_gathers_every_text() {
         assert_eq!(words(&json!({"a": "x", "b": ["y", {"c": "z"}], "d": 1})), "x\ny\nz\n");
+        assert_eq!(words(&json!({"problem": "booking", "wont_do": ["no accounts"]})), "booking\n");
     }
 }
