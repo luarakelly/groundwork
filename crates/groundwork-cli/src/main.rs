@@ -1,7 +1,7 @@
 //! groundwork's command line: the driving adapter, and the composition root that wires each port
 //! to its adapter.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use anyhow::{Context, Result, anyhow};
@@ -15,9 +15,10 @@ use groundwork_adapters::registry::{Http, Offline};
 use groundwork_adapters::templates::Minijinja;
 use groundwork_adapters::workspace::Folder;
 use groundwork_adapters::yaml::Saphyr;
-use groundwork_contracts::{Clock, Prompter, Registry, Yaml};
+use groundwork_contracts::{Clock, Prompter, Registry, Step, Yaml};
+use groundwork_domain::stage::{Choice, Question, QuestionKind};
 use groundwork_services::init::{InitOptions, apply_all, init, restage};
-use groundwork_services::{Ports, catalog::load_catalog, doctor, status, versions};
+use groundwork_services::{Ports, catalog::load_catalog, doctor, existing, status, versions};
 
 #[derive(Parser)]
 #[command(
@@ -93,6 +94,48 @@ enum CatalogCommand {
     Outdated,
 }
 
+/// A folder with files in it is an existing project. An empty or new one asks: a brand-new project
+/// there, or an existing one somewhere else (its path, then)?
+fn new_or_existing(dir: &Path) -> Result<(PathBuf, bool)> {
+    let has_files = |d: &Path| std::fs::read_dir(d).is_ok_and(|mut entries| entries.next().is_some());
+    if has_files(dir) {
+        return Ok((dir.to_path_buf(), true));
+    }
+    let mut terminal = Terminal::new();
+    let kind = Question {
+        id: "start".into(),
+        kind: QuestionKind::Select,
+        message: "Is this a brand-new project, or one that already exists?".into(),
+        explain: Some(
+            "A brand-new project starts from the scope. An existing one is looked at first: its \
+             technologies and the stages it's missing, then you choose what to add."
+                .into(),
+        ),
+        example: Some("An existing project: a site that's live, now getting online booking.".into()),
+        ..Default::default()
+    };
+    let choices = [
+        Choice { value: "new".into(), label: format!("A brand-new project, in {}", dir.display()) },
+        Choice { value: "existing".into(), label: "A project that already exists".into() },
+    ];
+    let Step::Answer(start) = terminal.select(&kind, &choices, Some(0), false)? else { unreachable!() };
+    if start == "new" {
+        std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
+        return Ok((dir.to_path_buf(), false));
+    }
+    let path = Question {
+        id: "path".into(),
+        kind: QuestionKind::Text,
+        message: "The project's folder".into(),
+        explain: Some("Its path, absolute or from here. Nothing in it is changed until you choose to.".into()),
+        example: Some("C:/Users/me/projects/my-site, or ../my-site".into()),
+        ..Default::default()
+    };
+    let is_folder = |p: &str| (!Path::new(p.trim()).is_dir()).then(|| format!("{} isn't a folder", p.trim()));
+    let Step::Answer(answer) = terminal.text(&path, None, &is_folder, false)? else { unreachable!() };
+    Ok((PathBuf::from(answer.trim()), true))
+}
+
 fn main() -> ExitCode {
     match run(Cli::parse()) {
         Ok(code) => code,
@@ -104,7 +147,13 @@ fn main() -> ExitCode {
 }
 
 fn run(cli: Cli) -> Result<ExitCode> {
+    let mut existing = false;
     let dir = match &cli.command {
+        Command::Init { dir, answers: None, .. } => {
+            let (dir, is_existing) = new_or_existing(dir)?;
+            existing = is_existing;
+            dir
+        }
         Command::Init { dir, .. } => {
             std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
             dir.clone()
@@ -163,6 +212,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
                 }
                 None => &mut terminal,
             };
+            if existing {
+                existing::run(&ports, prompter, &options)?;
+                return Ok(ExitCode::SUCCESS);
+            }
             let outcome = init(&ports, prompter, &options)?;
             if outcome.finished {
                 println!("\nDone: every stage passed. Next: the feature loop, one slice at a time.");

@@ -4,6 +4,7 @@ pub mod ask;
 pub mod catalog;
 pub mod context;
 pub mod doctor;
+pub mod existing;
 pub mod init;
 pub mod merge;
 pub mod plan;
