@@ -1,0 +1,179 @@
+# Twinora Lab's answers, taken from its real documents (the Areas feature, cut down to four use cases).
+# `groundwork init --answers fixtures/answers/twinora.yaml` runs every stage without a prompt: the tests use it.
+groundwork: 1
+answers:
+  scope:
+    kind: new-product
+    users: a-few
+    owner: me
+    runs: both
+    deadline: ""
+    risks: [outside-services]
+    rigour: standard
+    size: small
+  idea:
+    name: Twinora
+    slug: twinora
+    problem: An engineer turns a walk-through video of a plant room into a 3D digital twin, then inspects its equipment.
+    roles:
+      - { role: Engineer, does: "creates areas, uploads their scans and inspects the equipment" }
+      - { role: Processing worker, does: "turns an uploaded capture into a 3D scene" }
+    actions:
+      - browses and searches the areas of a facility
+      - creates an area and uploads its capture
+      - follows the processing until the 3D scene is ready
+    wont_do:
+      - create facilities (the Manager application does)
+      - tours, chat, alerts and maintenance planning
+      - authentication
+    scope_rule: Twinora Lab only views facilities; it creates areas and manages their assets.
+    app: lab
+  research:
+    unknowns:
+      - Can a splat be reconstructed from a phone video on a machine without an NVIDIA GPU?
+      - Which model can identify plant-room equipment locally?
+    patterns:
+      - Hexagonal architecture (ports and adapters)
+      - "Contracts first: OpenAPI and JSON Schema, types generated on both sides"
+    tools: [npm:react, pypi:fastapi, npm:@sparkjsdev/spark]
+    tradeoffs: SQLite needs no server to run; PostgreSQL comes later behind the same ports.
+    others_tried: ""
+    sources:
+      - https://github.com/sparkjsdev/spark
+  use-cases:
+    features:
+      - name: Areas
+        slug: areas
+        prefix: A
+        use_cases:
+          - title: Browse areas
+            actor: Engineer
+            precondition: a facility is selected
+            main_flow:
+              - open Areas
+              - cards show name, status badge, thumbnail and condition bars
+            alternatives:
+              - No areas → empty state with "Add area".
+              - Server offline → app-shell banner.
+            includes: []
+            extends: []
+          - title: Search areas
+            actor: Engineer
+            precondition: ""
+            main_flow:
+              - type in "Search areas…"
+              - cards filter by name, case-insensitive, and the text is mirrored to ?q=
+            alternatives:
+              - No match → "No areas match '…'".
+            includes: []
+            extends: [Browse areas]
+          - title: Upload capture
+            actor: Engineer
+            precondition: the area exists and has no active job
+            main_flow:
+              - drop or choose a file
+              - upload progress bar
+              - job created
+              - status switches to Processing
+            alternatives:
+              - Wrong type → "Use .ply, .spz or .splat".
+              - A job is already running → 409 "This area is already processing".
+            includes: [Process capture]
+            extends: []
+          - title: Process capture
+            actor: Processing worker
+            precondition: a queued job
+            main_flow:
+              - claim the job
+              - validate the capture
+              - reconstruct the scene
+              - render the thumbnail
+              - the area becomes 3D Ready
+            alternatives:
+              - Validation fails → the job fails with a readable message and the area shows Failed.
+            includes: []
+            extends: []
+  user-stories:
+    stories:
+      - use_case: UC-A1
+        title: See all areas of my facility
+        as_a: engineer
+        i_want: to see every area of the selected facility with its status and equipment health
+        so_that: I know where to look first
+        criteria:
+          - Given Facility 01 has 3 areas, when I open its Areas page, then I see 3 cards sorted by name.
+          - Given the facility has no areas, then I see "No areas yet" and an "Add area" button.
+        priority: M
+      - use_case: UC-A2
+        title: Find an area by name
+        as_a: engineer
+        i_want: to filter the areas by name
+        so_that: I find a room without scrolling
+        criteria:
+          - When I type "pump", then only areas whose name contains "pump" (any case) are shown, and the URL has ?q=pump.
+          - Given nothing matches, then I see "No areas match 'pump'".
+        priority: M
+      - use_case: UC-A3
+        title: Upload a capture
+        as_a: engineer
+        i_want: to upload the scan of the room
+        so_that: it's turned into a 3D scene automatically
+        criteria:
+          - Given a 3 GB file and a 2 GB limit, when I drop it, then I see "File is larger than 2 GB" before anything is sent.
+          - When the upload finishes, then the card shows Processing.
+        priority: M
+      - use_case: UC-A4
+        title: Understand and recover from a failure
+        as_a: engineer
+        i_want: to see why processing failed and retry it
+        so_that: a bad file doesn't lose the area
+        criteria:
+          - Given the file is corrupt, then the card shows Failed and a readable reason.
+          - When I click Retry, then a new job starts from the same capture.
+        priority: S
+  mvp-pages:
+    mvp: [US-A1, US-A2, US-A3]
+    pages:
+      - name: Areas
+        slug: areas
+        kind: page
+        url: /facilities/{facility}/areas?q=
+        layout:
+          - the header, with the title and Add area
+          - the search field
+          - the area cards
+        loading: three card skeletons
+        empty: '"No areas yet" and an Add area button'
+        error: the app-shell banner, with Retry
+        normal: one card per area, sorted by name
+        interactions:
+          - Search filters the cards as you type, and the text goes to ?q=
+          - Add area opens the Add area wizard
+          - Open 3D opens the area's 3D view
+        mockup_elements:
+          - { name: Plan maintenance, status: coming-soon }
+          - { name: Area cards, status: now }
+  options:
+    platform: web-app
+    server: true
+    database: true
+    languages: [English]
+    themes: both
+    animations: true
+    offline: false
+    login: false
+  stack:
+    client: react-vite-ts
+    client_reason: The largest ecosystem for dashboards, and the 3D viewer runs in the browser.
+    server: fastapi
+    server_reason: Python has the widest ML wheel support; FastAPI is typed and writes the OpenAPI.
+    database: sqlite
+    database_reason: No server to run; PostgreSQL later, behind the same ports.
+    host: render
+    host_reason: One Docker service with a disk for the SQLite file.
+  file-system:
+    removed: []
+    added: []
+  foundation:
+    github: ""
+    protect_main: false
