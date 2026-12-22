@@ -83,6 +83,9 @@ A question engine driven by YAML files, not code.
 - Each stage ends with its gate question, and the next stage won't start until you answer yes.
   The gates groundwork can check itself (Foundation, and each slice) are checked in M6 and M7.
 - The first stages: **0 · Scope**, **1 · Idea** and **2 · Research**.
+- Idea also asks for the scope rule, the one sentence every feature request is checked against,
+  and writes each app's `apps/<app>/docs/README.md`: the scope rule, the "out of scope" list, the
+  feature index, the build order and the definition of done.
 - Research asks what you don't know yet, which patterns apply, the trade-offs between the tools
   you're considering, what others tried, and your sources, and writes `docs/research.md`.
 - A registry port looks up the current version of a tool on npm, PyPI, crates.io or its GitHub
@@ -97,10 +100,11 @@ and you can stop and continue later.
 
 Turn answers into documents with templates.
 
+- **Features:** each one gets a name, a folder in `docs/features/` and a one-letter prefix.
 - **Use cases:** asked one at a time, written as a table plus a Mermaid diagram that renders on
-  GitHub and in VS Code.
-- **User stories:** "As a… I want… so that…", Given/When/Then criteria and a priority, written
-  as a table.
+  GitHub and in VS Code, numbered UC-A1, UC-A2…
+- **User stories:** "As a… I want… so that…", Given/When/Then criteria and a priority (M/S/C),
+  written as a table and numbered to match their use case (US-A1…).
 - **MVP and pages:** `docs/mvp.md`, and one `docs/pages/<page>.md` per page or modal with its
   layout, states and interactions.
 - **Options:** platform, languages, dark and light themes, animations, offline use, login.
@@ -119,7 +123,8 @@ from the questions alone.
 
 - From your answers (platform, size, client and/or server), suggest the tree using the standard.
 - Write it to `docs/filesystem.md` and open it in your editor. You add, remove and rename lines,
-  then save.
+  then save. Each line has a comment and a marker: ✅ exists, 🎯 MVP, ○ later.
+- `groundwork status` moves a marker to ✅ when its file exists, so the tree stays true.
 - `groundwork apply` creates exactly that tree, with placeholder files. A folder is created only
   when it has a file.
 

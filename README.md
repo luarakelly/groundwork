@@ -64,17 +64,35 @@ come back to any stage later. Your answers are kept in
 | Stage | It asks you | It writes |
 |---|---|---|
 | **0 · Scope** | new product, prototype, tool or extension? Size (small, medium, large)? Who uses it? Where does it run? How much rigour? | `docs/scope.md` |
-| **1 · Idea** | the problem, the users and their roles, the core actions as verbs, what it explicitly won't do | `README.md`, `docs/idea.md` |
+| **1 · Idea** | the problem, the users and their roles, the core actions as verbs, what it explicitly won't do, and the scope rule: the one sentence every feature request is checked against | `README.md`, `docs/idea.md`, and for each app `apps/<app>/docs/README.md` (scope rule, out of scope, feature index, build order, definition of done) |
 | **2 · Research** | what you don't know yet, which patterns apply, the trade-offs between the tools you're considering, what others tried and where they got stuck, and your sources. It looks up the current version of every tool you name. | `docs/research.md` |
-| **3 · Use cases** | each use case, one at a time: actor, goal, precondition, main flow, alternatives | `docs/features/<feature>/use-cases.md` with a diagram |
-| **4 · User stories** | the stories for each use case, their acceptance criteria and priority (M/S/C) | `docs/features/<feature>/user-stories.md` |
+| **3 · Use cases** | each feature and its one-letter prefix, then each use case, one at a time: actor, goal, precondition, main flow, alternatives | `docs/features/<feature>/use-cases.md` with a diagram, numbered UC-A1, UC-A2… |
+| **4 · User stories** | the stories for each use case, their acceptance criteria and priority (M/S/C) | `docs/features/<feature>/user-stories.md`, numbered US-A1… to match their use case |
 | **5 · MVP and pages** | which stories are MVP, which pages and modals exist, what each one shows and does | `docs/mvp.md`, `docs/pages/<page>.md` |
 | **6 · Options** | the platform (web app, landing page, mobile, server, desktop, CLI). Languages, dark and light themes, animations, offline use, login. | `docs/architecture.md` (options section) |
 | **7 · Stack** | the language and framework for each part (client, server, contracts), from the catalog, with the reason for each | `docs/tech-stack.md` with each version checked at that moment, `docs/adr/0001-….md` |
-| **8 · File system** | nothing at first: it suggests the tree and opens it in your editor. You add, remove and rename, then confirm. | `docs/filesystem.md`, then the folders |
+| **8 · File system** | nothing at first: it suggests the tree and opens it in your editor. You add, remove and rename, then confirm. | `docs/filesystem.md`, one comment per folder and a marker on each line (✅ exists · 🎯 MVP · ○ later), then the folders |
 | **9 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where each app is hosted | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/`, the host's config (`railway.json`, `render.yaml` or `wrangler.jsonc`), `docs/ci-cd.md` |
-| **10 · Feature loop** | which story is next, then the slice: contract, data, domain, service, adapters, client, tests | `docs/features/<feature>/vertical-slices.md`, the slice's folders, optionally a GitHub issue |
+| **10 · Feature loop** | which story is next, then the slice: contract, data, domain, service, adapters, client, tests | the feature's other documents (`data-model.md`, `architecture.md`, `vertical-slices.md`), the slice's folders, optionally a GitHub issue |
 | **11 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
+
+### Five documents per feature, tied together by name
+
+Every feature gets the same five documents in `docs/features/<feature>/`, and one prefix that ties
+them together: in a feature with prefix **A**, use case UC-A3, user story US-A3 and slice A3 are
+the same piece of work, seen from three sides.
+
+| Document | What it holds | Written in |
+|---|---|---|
+| `use-cases.md` | a diagram, then a table: ID, use case, actor, precondition, main flow, alternatives | stage 3 |
+| `user-stories.md` | "As a… I want… so that…", Given/When/Then acceptance criteria, a priority | stage 4 |
+| `data-model.md` | an ER diagram, the tables, a state diagram for each column that moves through states, and which contract field comes from which column | the feature loop |
+| `architecture.md` | the components, a sequence diagram for each interesting flow, and a decisions table with the reason for each | the feature loop |
+| `vertical-slices.md` | one table per slice, with a row for each layer: Contract, Migration, Domain, Service, Adapters, Client, Tests | the feature loop |
+
+The diagrams are Mermaid (flowchart, `erDiagram`, `stateDiagram`, `sequenceDiagram`), so they
+render on GitHub and in VS Code. The acceptance criteria are the tests: each one becomes a test
+named after it.
 
 ### Gates: you move on when the stage is resolved
 
