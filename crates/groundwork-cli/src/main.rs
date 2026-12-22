@@ -127,7 +127,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
     match cli.command {
         Command::Init { answers, skip_gate, .. } => {
             let mut options = InitOptions { offline: cli.offline, skip_gate, ..Default::default() };
-            let mut terminal = Terminal;
+            let mut terminal = Terminal::new();
             let mut unattended = Unattended { quiet: false };
             let prompter: &mut dyn Prompter = match &answers {
                 Some(path) => {
@@ -154,7 +154,7 @@ fn run(cli: Cli) -> Result<ExitCode> {
             Ok(if outcome.finished { ExitCode::SUCCESS } else { ExitCode::from(2) })
         }
         Command::Stage { id } => {
-            let report = restage(&ports, &mut Terminal, &id, cli.offline)?;
+            let report = restage(&ports, &mut Terminal::new(), &id, cli.offline)?;
             print_conflicts(&report);
             println!("{}", report.summary());
             Ok(ExitCode::SUCCESS)
