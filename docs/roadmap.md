@@ -15,7 +15,8 @@ flowchart LR
 - [x] The idea, what it achieves, and how it works: [README](../README.md)
 - [x] The architecture standard every project follows: [architecture-standard.md](architecture-standard.md)
 - [x] This roadmap
-- [ ] Use cases and user stories for groundwork itself, written with its own five feature documents
+- [x] Use cases and user stories for groundwork itself, one folder per feature:
+  [docs/features](features/README.md). Each feature's other three documents come with its slices.
 - [ ] Decision records: Rust, the catalog format, the template engine
 
 **The MVP:** milestones M1 to M4, plus Twinora's stack (a React + Vite + TypeScript client, a

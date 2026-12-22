@@ -267,6 +267,7 @@ groundwork doctor                  # check git, gh, just, Docker and act are ins
 - [The architecture standard](docs/architecture-standard.md): layers, responsibilities, rules, and
   the mapping for each stack
 - [The roadmap](docs/roadmap.md): the step-by-step plan for building groundwork
+- [The features](docs/features/README.md): groundwork's own use cases and user stories
 
 ## License
 
