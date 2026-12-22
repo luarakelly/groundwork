@@ -71,7 +71,7 @@ pub struct Question {
     /// `actions` (from the roles), each pre-checked when it fits well.
     #[serde(default)]
     pub suggest: Option<String>,
-    /// The option recommended from your earlier answers: `database`, `platform`, `server`, `host`.
+    /// The option recommended from your earlier answers: `database`, `database-stack`, `platform`, `server`, `host`.
     #[serde(default)]
     pub recommend: Option<String>,
     #[serde(default)]

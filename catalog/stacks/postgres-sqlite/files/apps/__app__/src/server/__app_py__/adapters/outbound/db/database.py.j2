@@ -1,0 +1,40 @@
+"""Which adapter runs: DATABASE_URL decides. sqlite:///… on your machine and in tests, postgresql://…
+in production. Either way the database is migrated, and the core gets the same DatabaseProbe port.
+
+`just db-migrate` runs it for the database DATABASE_URL names.
+"""
+
+from {{ app_py }}.adapters.outbound.db.postgres import connection as postgres
+from {{ app_py }}.adapters.outbound.db.postgres import migrator as postgres_migrator
+from {{ app_py }}.adapters.outbound.db.postgres.probe import PostgresDatabaseProbe
+from {{ app_py }}.adapters.outbound.db.sqlite import connection as sqlite
+from {{ app_py }}.adapters.outbound.db.sqlite import migrator as sqlite_migrator
+from {{ app_py }}.adapters.outbound.db.sqlite.probe import SqliteDatabaseProbe
+from {{ app_py }}.config import load_config
+from {{ app_py }}_contracts.health.ports.outbound import DatabaseProbe
+
+
+def migrate(url: str) -> list[str]:
+    """Apply the pending migrations of the database `url` names. Returns the versions applied now."""
+    if url.startswith(sqlite.SQLITE_PREFIX):
+        with sqlite.connect(sqlite.path_from_url(url)) as connection:
+            return sqlite_migrator.apply_migrations(connection)
+    with postgres.connect(url) as connection:
+        return postgres_migrator.apply_migrations(connection)
+
+
+def open_database(url: str) -> DatabaseProbe:
+    """Migrate the database `url` names, and return the probe for it."""
+    migrate(url)
+    if url.startswith(sqlite.SQLITE_PREFIX):
+        return SqliteDatabaseProbe(sqlite.path_from_url(url))
+    return PostgresDatabaseProbe(url)
+
+
+def main() -> None:
+    applied = migrate(load_config().database_url)
+    print(f"Applied: {', '.join(applied)}" if applied else "The database is up to date.")
+
+
+if __name__ == "__main__":
+    main()

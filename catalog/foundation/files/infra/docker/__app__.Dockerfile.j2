@@ -51,9 +51,12 @@ RUN uv sync --frozen --no-dev
 COPY --from=client /repo/apps/{{ app }}/dist apps/{{ app }}/dist
 ENV CLIENT_DIST=/repo/apps/{{ app }}/dist
 {% endif %}
-{% if stacks.database == "sqlite" %}
+{% if "sqlite" in databases %}
+# The host can set DATABASE_URL to {% if "postgres" in databases %}a PostgreSQL URL instead{% else %}another path{% endif %}.
 ENV DATABASE_URL=sqlite:////data/db/{{ app }}.db
 VOLUME ["/data"]
+{% elif "postgres" in databases %}
+# DATABASE_URL (postgresql://…) comes from the host: the image holds no credentials.
 {% endif %}
 EXPOSE 8000
 CMD ["uv", "run", "--no-sync", "uvicorn", "{{ app_py }}.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

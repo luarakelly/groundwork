@@ -1,0 +1,23 @@
+# PostgreSQL on your machine: `just db-up` starts it and waits until it's ready. Its data stays in a
+# named volume. The credentials are for this local database only; production's come from the host.
+# Port 5432 taken (another PostgreSQL)? Set DB_PORT in .env, and the same port in its URLs.
+name: {{ project.slug }}
+services:
+  db:
+    image: postgres:{{ v['postgres'] }}
+    environment:
+      POSTGRES_USER: {{ app_py }}
+      POSTGRES_PASSWORD: {{ app_py }}
+      POSTGRES_DB: {{ app_py }}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U {{ app_py }} -d {{ app_py }}"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:

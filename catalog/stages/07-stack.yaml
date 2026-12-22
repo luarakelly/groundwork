@@ -36,9 +36,10 @@ questions:
   - id: database
     type: select
     message: "The database"
-    explain: Only the databases that fit the server are offered.
+    explain: Only the databases that fit the server are offered. It starts on the one the scope recommended.
     example: "SQLite"
     options_from: "stacks:database"
+    recommend: database-stack
     when: { answer: parts.database, equals: true }
   - id: database_reason
     type: text

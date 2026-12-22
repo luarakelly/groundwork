@@ -1,0 +1,9 @@
+"""Every connection gets the same settings: autocommit, so each migration's transaction is its own, and
+a connect timeout, so a database that's down fails fast instead of hanging the server."""
+
+import psycopg
+from psycopg.rows import TupleRow
+
+
+def connect(url: str) -> psycopg.Connection[TupleRow]:
+    return psycopg.connect(url, autocommit=True, connect_timeout=5)

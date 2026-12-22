@@ -1,0 +1,66 @@
+"""The migration runner, against a real PostgreSQL: each test in a schema of its own, dropped after.
+
+Locally: `just db-up`, then TEST_DATABASE_URL from .env.example. CI runs PostgreSQL as a service.
+"""
+
+import os
+from collections.abc import Iterator
+from pathlib import Path
+from uuid import uuid4
+
+import psycopg
+import pytest
+from psycopg import sql
+from psycopg.rows import TupleRow
+
+from {{ app_py }}.adapters.outbound.db.postgres.connection import connect
+from {{ app_py }}.adapters.outbound.db.postgres.migrator import apply_migrations
+from {{ app_py }}.adapters.outbound.db.postgres.probe import PostgresDatabaseProbe
+
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
+NEEDS_POSTGRES = "needs PostgreSQL: run just db-up and set TEST_DATABASE_URL (see .env.example)"
+pytestmark = pytest.mark.skipif(not TEST_DATABASE_URL, reason=NEEDS_POSTGRES)
+
+
+@pytest.fixture
+def connection() -> Iterator[psycopg.Connection[TupleRow]]:
+    schema = sql.Identifier(f"test_{uuid4().hex}")
+    with connect(TEST_DATABASE_URL) as connection:
+        connection.execute(sql.SQL("CREATE SCHEMA {}").format(schema))
+        connection.execute(sql.SQL("SET search_path TO {}").format(schema))
+        try:
+            yield connection
+        finally:
+            connection.execute(sql.SQL("DROP SCHEMA {} CASCADE").format(schema))
+
+
+def tables(connection: psycopg.Connection[TupleRow]) -> set[str]:
+    rows = connection.execute(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema = current_schema()"
+    ).fetchall()
+    return {row[0] for row in rows}
+
+
+def test_each_migration_is_applied_once(connection: psycopg.Connection[TupleRow]) -> None:
+    first = apply_migrations(connection)
+    second = apply_migrations(connection)
+
+    assert first == ["0001_init"]
+    assert second == []
+    assert "app_setting" in tables(connection)
+
+
+def test_a_failing_migration_leaves_nothing_behind(
+    connection: psycopg.Connection[TupleRow], tmp_path: Path
+) -> None:
+    (tmp_path / "0001_broken.sql").write_text("CREATE TABLE half (id TEXT); NOT SQL;", encoding="utf-8")
+
+    with pytest.raises(psycopg.Error):
+        apply_migrations(connection, tmp_path)
+
+    assert "half" not in tables(connection)
+
+
+def test_the_probe_reaches_the_database() -> None:
+    assert PostgresDatabaseProbe(TEST_DATABASE_URL).is_reachable()
+    assert not PostgresDatabaseProbe("postgresql://nobody@127.0.0.1:1/none").is_reachable()

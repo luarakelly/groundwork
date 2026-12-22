@@ -141,3 +141,53 @@ fn a_missing_answer_is_named() {
         .failure()
         .stderr(contains("scope.users"));
 }
+
+/// Twinora's answers with another database: `scope` is the scope's answer, `stack` the stack's.
+fn init_with_database(dir: &Path, scope: &str, stack: &str) {
+    let text = fs::read_to_string(fixture()).unwrap();
+    let at = text.find("  stack:\n").unwrap();
+    let (head, tail) = text.split_at(at);
+    let answers = head.replacen("    database: sqlite\n", &format!("    database: {scope}\n"), 1)
+        + &tail.replacen("    database: sqlite\n", &format!("    database: {stack}\n"), 1);
+    let file = dir.join("answers.yaml");
+    fs::write(&file, answers).unwrap();
+    groundwork(dir).args(["init", "project", "--skip-gate", "--answers"]).arg(&file).assert().success();
+}
+
+#[test]
+fn postgres_brings_its_adapter_its_database_and_its_ci_service() {
+    let tmp = tempfile::tempdir().unwrap();
+    init_with_database(tmp.path(), "postgres", "postgres");
+    let dir = tmp.path().join("project");
+    let db = "apps/lab/src/server/lab/adapters/outbound/db";
+    for rel in [
+        &format!("{db}/postgres/migrator.py"),
+        &format!("{db}/postgres/migrations/0001_init.sql"),
+        "apps/lab/tests/server/test_postgres_migrator.py",
+        "infra/docker/compose.yaml",
+    ] {
+        assert!(dir.join(rel).is_file(), "{rel} is missing");
+    }
+    assert!(!dir.join(format!("{db}/sqlite")).exists(), "no SQLite adapter without SQLite");
+    assert!(read(&dir, "apps/lab/pyproject.toml").contains("\"psycopg[binary]>="));
+    assert!(read(&dir, ".github/workflows/ci.yml").contains("image: postgres:19"));
+    assert!(read(&dir, "justfile").contains("db-up:"));
+    assert!(read(&dir, "render.yaml").contains("fromDatabase:"));
+    assert!(!read(&dir, "infra/docker/lab.Dockerfile").contains("VOLUME"));
+}
+
+#[test]
+fn both_databases_bring_both_adapters_and_choose_by_url() {
+    let tmp = tempfile::tempdir().unwrap();
+    init_with_database(tmp.path(), "both", "postgres-sqlite");
+    let dir = tmp.path().join("project");
+    let db = "apps/lab/src/server/lab/adapters/outbound/db";
+    for rel in
+        [&format!("{db}/postgres/migrator.py"), &format!("{db}/sqlite/migrator.py"), &format!("{db}/database.py")]
+    {
+        assert!(dir.join(rel).is_file(), "{rel} is missing");
+    }
+    assert!(read(&dir, "apps/lab/src/server/lab/dependencies/container.py").contains("open_database"));
+    assert!(read(&dir, ".env.example").contains("DATABASE_URL=sqlite:///data/db/lab.db"));
+    assert!(read(&dir, "justfile").contains("lab.adapters.outbound.db.database"));
+}

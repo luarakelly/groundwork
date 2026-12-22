@@ -20,6 +20,14 @@ pub fn recommend(rule: &str, root: &Value, choices: &[Choice]) -> Option<String>
             }
             .to_string(),
         ),
+        // The stack for the scope's database: both engines are one stack.
+        "database-stack" => {
+            let want = match text(&scope["database"]).as_str() {
+                "both" => "postgres-sqlite".to_string(),
+                other => other.to_string(),
+            };
+            choices.iter().any(|c| c.value == want).then_some(want)
+        }
         "platform" => Some(
             match (text(&scope["complexity"]).as_str(), text(&scope["kind"]).as_str()) {
                 ("landing", _) => "landing-page",
@@ -60,6 +68,19 @@ mod tests {
         assert_eq!(db(false, false, false).as_deref(), Some("sqlite"));
         assert_eq!(db(true, false, false).as_deref(), Some("postgres"));
         assert_eq!(db(false, true, true).as_deref(), Some("both"));
+    }
+
+    #[test]
+    fn the_database_stack_follows_the_scope() {
+        let stacks: Vec<Choice> = ["postgres", "postgres-sqlite", "sqlite"]
+            .iter()
+            .map(|s| Choice { value: s.to_string(), label: s.to_string() })
+            .collect();
+        let pick = |db: &str| recommend("database-stack", &json!({"scope": {"database": db}}), &stacks);
+        assert_eq!(pick("both").as_deref(), Some("postgres-sqlite"));
+        assert_eq!(pick("postgres").as_deref(), Some("postgres"));
+        assert_eq!(pick("sqlite").as_deref(), Some("sqlite"));
+        assert_eq!(recommend("database-stack", &json!({"scope": {"database": "postgres"}}), &[]), None);
     }
 
     #[test]

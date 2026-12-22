@@ -1,0 +1,18 @@
+"""DatabaseProbe, with PostgreSQL: can the server be reached and queried?"""
+
+import psycopg
+
+from {{ app_py }}.adapters.outbound.db.postgres.connection import connect
+
+
+class PostgresDatabaseProbe:
+    def __init__(self, url: str) -> None:
+        self._url = url
+
+    def is_reachable(self) -> bool:
+        try:
+            with connect(self._url) as connection:
+                connection.execute("SELECT 1").fetchone()
+        except psycopg.Error:
+            return False
+        return True
