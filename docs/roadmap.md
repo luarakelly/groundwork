@@ -1,0 +1,145 @@
+# Roadmap: building groundwork step by step
+
+groundwork is built the way it will tell you to build: foundation first, then one vertical slice
+at a time. Each milestone ends with something that works end to end and that you can use.
+
+```mermaid
+flowchart LR
+  M0["M0 · Plan"] --> M1["M1 · Foundation"] --> M2["M2 · Questions"] --> M3["M3 · Documents"]
+  M3 --> M4["M4 · File system"] --> M5["M5 · Stack catalog"] --> M6["M6 · Foundation and CI/CD"]
+  M6 --> M7["M7 · Feature loop"] --> M8["M8 · Learning"] --> M9["M9 · VS Code"]
+```
+
+## M0 · Plan (this repository today)
+
+- [x] The idea, what it achieves, and how it works: [README](../README.md)
+- [x] The architecture standard every project follows: [architecture-standard.md](architecture-standard.md)
+- [x] This roadmap
+- [ ] Use cases and user stories for groundwork itself, written with its own five feature documents
+- [ ] Decision records: Rust, the catalog format, the template engine
+
+**Done when:** the plan is reviewed, and the MVP is agreed (milestones M1 to M4 plus one stack).
+
+## M1 · Foundation
+
+Set up the tool itself on the standard: a Cargo workspace with one crate per layer.
+
+| Crate | Layer | Holds |
+|---|---|---|
+| `groundwork-domain` | domain | stages, questions, answers, project state, catalog entries, and the rules between them |
+| `groundwork-contracts` | contracts and ports | the schemas for `groundwork.yaml` and the catalog files; the port traits (prompt, file system, templates, catalog store, clock) |
+| `groundwork-services` | services | run a stage, render a document, suggest a tree, apply a tree, learn an example |
+| `groundwork-adapters` | driven adapters | terminal prompts, file system, template engine, YAML store, git |
+| `groundwork-cli` | driving adapter and composition root | the commands, wiring each port to its adapter |
+
+- Formatter, linter, tests and build all pass on the empty workspace.
+- A `justfile` with the standard recipes. `just check` runs them all.
+- A GitHub Actions workflow that calls `just check` on every push, and that runs locally with act.
+- A Dockerfile in `infra/docker/` that builds the tool, so it's tested the way it ships.
+- Unit tests use fakes for every port, so stages can be tested without a terminal.
+
+**Done when:** `groundwork --help` runs, and CI is green.
+
+## M2 · Questions
+
+A question engine driven by YAML files, not code.
+
+- Question types: one choice, several choices, text, number, yes/no, and "open my editor".
+- A question can depend on an earlier answer (for example, server questions appear only if the
+  project has a server).
+- Answers are saved in `groundwork.yaml` after each stage. `groundwork status` shows where you are.
+- Stages run in order, and you can re-run any of them.
+- The first stages: **0 · Scope** and **1 · Idea**.
+
+**Done when:** `groundwork init` takes you through Scope and Idea and saves your answers, and you
+can stop and continue later.
+
+## M3 · Documents
+
+Turn answers into documents with templates.
+
+- **Use cases:** asked one at a time, written as a table plus a Mermaid diagram that renders on
+  GitHub and in VS Code.
+- **User stories:** "As a… I want… so that…", Given/When/Then criteria and a priority, written
+  as a table.
+- **MVP and pages:** `docs/mvp.md`, and one `docs/pages/<page>.md` per page or modal with its
+  layout, states and interactions.
+- **Options:** platform, languages, dark and light themes, animations, offline use, login.
+- Re-running a stage updates its documents without losing anything you edited by hand.
+
+**Done when:** a new project gets its scope, idea, use cases, user stories, MVP and page documents
+from the questions alone.
+
+## M4 · File system
+
+- From your answers (platform, size, client and/or server), suggest the tree using the standard.
+- Write it to `docs/filesystem.md` and open it in your editor. You add, remove and rename lines,
+  then save.
+- `groundwork apply` creates exactly that tree, with placeholder files. A folder is created only
+  when it has a file.
+
+**Done when:** you can edit the suggested tree and get those folders, and nothing else.
+
+## M5 · Stack catalog
+
+One catalog entry per stack: its mapping onto the standard layers, its templates, and its
+commands (install, build, test, lint, format).
+
+| Order | Stacks |
+|---|---|
+| First | TypeScript, Node.js + Express, React + Vite |
+| Then | Python + FastAPI, Astro, JavaScript, Vite without a framework |
+| Then | Rust, Java |
+
+- Stage **6 · Stack** offers only the stacks that fit your platform and parts (client, server,
+  contracts).
+- Each choice writes `docs/tech-stack.md` and a decision record.
+- Contracts: JSON Schema and OpenAPI, generated into each chosen language.
+
+**Done when:** all eleven are in the catalog, and a React + Vite client with a FastAPI server can
+be set up end to end.
+
+## M6 · Foundation and CI/CD
+
+- For the chosen stacks, set up the formatter, linter, type checks, test runner and build scripts.
+- Write the `justfile` with the standard recipes, filled in for the chosen stacks.
+- Check that `just check` passes on the empty project, and refuse to continue until it does.
+- Write the GitHub Actions workflows, which only call `just` recipes, and check they run locally
+  with act.
+- Write one `infra/docker/<app>.Dockerfile` per deployable app, and check `just docker-build`
+  works.
+- Write `docs/ci-cd.md`: what runs where, and how to run it locally.
+
+**Done when:** `just check` and the workflows (run with act) pass on the empty project, and its
+first push runs a green pipeline.
+
+## M7 · Feature loop
+
+- `groundwork feature new`: pick the next story.
+- Plan its vertical slice by asking about each row: Contract, Migration, Domain, Service, Adapters,
+  Client, Tests.
+- Write the slice into `docs/features/<feature>/vertical-slices.md` and create its folders and
+  empty test files, each test named after its acceptance criterion.
+- Optionally open it as a GitHub issue.
+- Finishing a feature leads to the documentation and reflection stages.
+
+**Done when:** you can go from a story to a scaffolded slice, and on to the next one.
+
+## M8 · Learning
+
+- `groundwork learn structure <name>`: save a real project's tree as a preference, or update the
+  one you saved before (with a version and a changelog).
+- `groundwork learn stack <name>`: detect a new stack from a real project (build files, layout,
+  configs, CI), ask you to confirm the commands and which names become blanks, and add it to the
+  catalog.
+- Global or one-project scope. Everything learned is a file you can read, edit or delete.
+
+**Done when:** a structure or stack you taught it shows up as the suggestion in the next project.
+
+## M9 · VS Code
+
+- An extension that shows the same questions as forms and previews the files before they're
+  written.
+- It calls the same groundwork program, so there's one engine and two ways to use it.
+
+**Done when:** a whole setup can be done from VS Code without the terminal.
