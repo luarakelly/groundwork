@@ -52,15 +52,27 @@ enum Command {
         #[arg(long)]
         skip_gate: bool,
     },
-    /// Ask one stage again, then rewrite its documents, merging with your edits.
+    /// Change a stage of a project: your answers are filled in, you change what's wrong at the
+    /// review, and its documents are written again, merging with your edits.
     Stage {
         /// The stage: scope, idea, research, use-cases, user-stories, mvp-pages, options, stack, file-system, foundation.
         id: String,
+        /// The project's folder.
+        #[arg(default_value = ".")]
+        dir: PathBuf,
     },
     /// Write every file again from groundwork.yaml, merging with your edits.
-    Apply,
+    Apply {
+        /// The project's folder.
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+    },
     /// Where the stages are, and which of groundwork's files you've changed.
-    Status,
+    Status {
+        /// The project's folder.
+        #[arg(default_value = ".")]
+        dir: PathBuf,
+    },
     /// Check the tools groundwork runs, and where its catalog comes from.
     Doctor,
     /// Look up the current version of tools: npm:react, pypi:fastapi, crates:clap, github:astral-sh/uv.
@@ -95,6 +107,15 @@ fn run(cli: Cli) -> Result<ExitCode> {
     let dir = match &cli.command {
         Command::Init { dir, .. } => {
             std::fs::create_dir_all(dir).with_context(|| format!("creating {}", dir.display()))?;
+            dir.clone()
+        }
+        Command::Stage { dir, .. } | Command::Apply { dir } | Command::Status { dir } => {
+            if !dir.join("groundwork.yaml").is_file() {
+                return Err(anyhow!(
+                    "{} has no groundwork.yaml: give the project's folder, or run groundwork init there",
+                    dir.display()
+                ));
+            }
             dir.clone()
         }
         _ => PathBuf::from("."),
@@ -153,19 +174,19 @@ fn run(cli: Cli) -> Result<ExitCode> {
             }
             Ok(if outcome.finished { ExitCode::SUCCESS } else { ExitCode::from(2) })
         }
-        Command::Stage { id } => {
+        Command::Stage { id, .. } => {
             let report = restage(&ports, &mut Terminal::new(), &id, cli.offline)?;
             print_conflicts(&report);
             println!("{}", report.summary());
             Ok(ExitCode::SUCCESS)
         }
-        Command::Apply => {
+        Command::Apply { .. } => {
             let report = apply_all(&ports)?;
             print_conflicts(&report);
             println!("{}", report.summary());
             Ok(if report.conflicts.is_empty() { ExitCode::SUCCESS } else { ExitCode::from(2) })
         }
-        Command::Status => {
+        Command::Status { .. } => {
             let s = status::status(&ports)?;
             for line in &s.stages {
                 println!("{:>2} · {:<16} {}", line.number, line.title, line.status);
