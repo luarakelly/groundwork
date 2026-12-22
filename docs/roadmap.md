@@ -48,6 +48,7 @@ The libraries, with the versions checked on 2026-12-22 (check them again when M1
 | schemas for `groundwork.yaml` and the catalog | `schemars` 1.2 |
 | the default catalog, built into the program | `rust-embed` 8.14 |
 | your catalog folder on each operating system | `etcetera` 0.11 |
+| looking up versions on npm, PyPI, crates.io and GitHub | `ureq` 3.6 |
 | tests | `insta` 1.49 (snapshots), `assert_cmd` 2.2, `tempfile` 3.27 |
 | releases from tags | `cargo-dist` 0.34 |
 | the repo's own tooling | `just` 1.60, rustfmt, clippy, cargo-nextest, cargo-deny, `act` 0.2.99 |
@@ -79,10 +80,16 @@ A question engine driven by YAML files, not code.
   them.
 - Answers are saved in `groundwork.yaml` after each stage. `groundwork status` shows where you are.
 - Stages run in order, and you can re-run any of them.
-- The first stages: **0 · Scope** and **1 · Idea**.
+- The first stages: **0 · Scope**, **1 · Idea** and **2 · Research**.
+- Research asks what you don't know yet, which patterns apply, the trade-offs between the tools
+  you're considering, what others tried, and your sources, and writes `docs/research.md`.
+- A registry port looks up the current version of a tool on npm, PyPI, crates.io or its GitHub
+  releases, with one adapter each. Research uses it for every tool you name, and
+  `groundwork versions <tool>...` uses it on its own. Offline, the version is written as "not
+  checked" rather than guessed.
 
-**Done when:** `groundwork init` takes you through Scope and Idea and saves your answers, and you
-can stop and continue later.
+**Done when:** `groundwork init` takes you through Scope, Idea and Research and saves your answers,
+and you can stop and continue later.
 
 ## M3 · Documents
 
@@ -132,9 +139,10 @@ The first stack's templates are taken from Twinora, the project the standard cam
 joins the catalog only once its generated project passes `just check` (see "Keeping the catalog
 working" below).
 
-- Stage **6 · Stack** offers only the stacks that fit your platform and parts (client, server,
+- Stage **7 · Stack** offers only the stacks that fit your platform and parts (client, server,
   contracts).
-- Each choice writes `docs/tech-stack.md` and a decision record.
+- Each choice writes `docs/tech-stack.md`, with the reason and each version checked at that
+  moment, and a decision record.
 - Contracts: JSON Schema and OpenAPI, generated into each chosen language.
 
 ### Keeping the catalog working

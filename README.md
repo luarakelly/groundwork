@@ -50,10 +50,11 @@ the same documents and the same quality bar on every project, whatever the langu
 
 ```mermaid
 flowchart LR
-  S0["0 · Scope"] --> S1["1 · Idea"] --> S2["2 · Use cases"] --> S3["3 · User stories"]
-  S3 --> S4["4 · MVP and pages"] --> S5["5 · Options"] --> S6["6 · Stack"] --> S7["7 · File system"]
-  S7 --> S8["8 · Foundation and CI/CD"] --> S9["9 · Feature loop"] --> S10["10 · Reflection"]
-  S9 -->|next feature| S9
+  S0["0 · Scope"] --> S1["1 · Idea"] --> S2["2 · Research"] --> S3["3 · Use cases"]
+  S3 --> S4["4 · User stories"] --> S5["5 · MVP and pages"] --> S6["6 · Options"] --> S7["7 · Stack"]
+  S7 --> S8["8 · File system"] --> S9["9 · Foundation and CI/CD"] --> S10["10 · Feature loop"]
+  S10 -->|next feature| S10
+  S10 --> S11["11 · Reflection"]
 ```
 
 Each stage asks its questions, writes its files and then stops so you can review them. You move on
@@ -64,15 +65,29 @@ when you're happy, and you can come back to any stage later. Your answers are ke
 |---|---|---|
 | **0 · Scope** | new product, prototype, tool or extension? Size (small, medium, large)? Who uses it? Where does it run? How much rigour? | `docs/scope.md` |
 | **1 · Idea** | the problem, the users and their roles, the core actions as verbs, what it explicitly won't do | `README.md`, `docs/idea.md` |
-| **2 · Use cases** | each use case, one at a time: actor, goal, precondition, main flow, alternatives | `docs/features/<feature>/use-cases.md` with a diagram |
-| **3 · User stories** | the stories for each use case, their acceptance criteria and priority (M/S/C) | `docs/features/<feature>/user-stories.md` |
-| **4 · MVP and pages** | which stories are MVP, which pages and modals exist, what each one shows and does | `docs/mvp.md`, `docs/pages/<page>.md` |
-| **5 · Options** | the platform (web app, landing page, mobile, server, desktop, CLI). Languages, dark and light themes, animations, offline use, login. | `docs/architecture.md` (options section) |
-| **6 · Stack** | the language and framework for each part (client, server, contracts), from the catalog | `docs/tech-stack.md`, `docs/adr/0001-….md` |
-| **7 · File system** | nothing at first: it suggests the tree and opens it in your editor. You add, remove and rename, then confirm. | `docs/filesystem.md`, then the folders |
-| **8 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where each app is hosted | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/`, the host's config (`railway.json`, `render.yaml` or `wrangler.jsonc`), `docs/ci-cd.md` |
-| **9 · Feature loop** | which story is next, then the slice: contract, data, domain, service, adapters, client, tests | `docs/features/<feature>/vertical-slices.md`, the slice's folders, optionally a GitHub issue |
-| **10 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
+| **2 · Research** | what you don't know yet, which patterns apply, the trade-offs between the tools you're considering, what others tried and where they got stuck, and your sources. It looks up the current version of every tool you name. | `docs/research.md` |
+| **3 · Use cases** | each use case, one at a time: actor, goal, precondition, main flow, alternatives | `docs/features/<feature>/use-cases.md` with a diagram |
+| **4 · User stories** | the stories for each use case, their acceptance criteria and priority (M/S/C) | `docs/features/<feature>/user-stories.md` |
+| **5 · MVP and pages** | which stories are MVP, which pages and modals exist, what each one shows and does | `docs/mvp.md`, `docs/pages/<page>.md` |
+| **6 · Options** | the platform (web app, landing page, mobile, server, desktop, CLI). Languages, dark and light themes, animations, offline use, login. | `docs/architecture.md` (options section) |
+| **7 · Stack** | the language and framework for each part (client, server, contracts), from the catalog, with the reason for each | `docs/tech-stack.md` with each version checked at that moment, `docs/adr/0001-….md` |
+| **8 · File system** | nothing at first: it suggests the tree and opens it in your editor. You add, remove and rename, then confirm. | `docs/filesystem.md`, then the folders |
+| **9 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where each app is hosted | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/`, the host's config (`railway.json`, `render.yaml` or `wrangler.jsonc`), `docs/ci-cd.md` |
+| **10 · Feature loop** | which story is next, then the slice: contract, data, domain, service, adapters, client, tests | `docs/features/<feature>/vertical-slices.md`, the slice's folders, optionally a GitHub issue |
+| **11 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
+
+### Research: the part a script can do
+
+Research itself can't be scripted: reading, comparing and deciding stay yours. groundwork gives it
+a shape and a limit. It asks the questions above, keeps your notes and sources in
+`docs/research.md`, and the stage ends when you can sketch the folder structure, not when you've
+read everything.
+
+One part it does for you: **checking the current version of every tool you name.** A version
+written from memory is usually already old, or doesn't exist. groundwork looks each one up on npm,
+PyPI, crates.io or its GitHub releases, and writes the version with the date it was checked. The
+Stack stage checks again when it writes `docs/tech-stack.md`, and `groundwork catalog outdated`
+does the same for the catalog.
 
 ## CI/CD: the same commands on your machine and in CI
 
@@ -181,7 +196,8 @@ it, edit it or delete it.
 ```sh
 groundwork init                    # start a new project: stage 0 onwards
 groundwork init --answers <file>   # the same, with the answers read from a file
-groundwork stage <name>            # run or re-run one stage (scope, idea, use-cases, ...)
+groundwork stage <name>            # run or re-run one stage (scope, idea, research, ...)
+groundwork versions <tool>...      # the current version of each tool, from its registry
 groundwork structure               # suggest the file tree and open it for editing
 groundwork apply                   # create the folders and files from the edited tree
 groundwork foundation              # set up tooling and CI/CD, check everything passes
