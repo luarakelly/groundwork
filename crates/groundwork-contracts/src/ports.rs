@@ -7,20 +7,68 @@ use groundwork_domain::labels::Labels;
 use groundwork_domain::stage::{Choice, Question};
 use serde_json::Value;
 
-/// The terminal, or anything that asks the questions.
+/// Where an answer leaves you: answered, or back to the question before.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Step<T> {
+    Answer(T),
+    Back,
+}
+
+impl<T> Step<T> {
+    pub fn map<U>(self, f: impl FnOnce(T) -> U) -> Step<U> {
+        match self {
+            Step::Answer(v) => Step::Answer(f(v)),
+            Step::Back => Step::Back,
+        }
+    }
+}
+
+/// The end of a stage: save it, change one answer (by its row), or stop and continue later.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Review {
+    Save,
+    Change(usize),
+    Stop,
+}
+
+/// A check of one typed line or a whole answer: the problem, or `None` when it's fine.
+pub type Check<'a, T> = &'a dyn Fn(&T) -> Option<String>;
+
+/// The terminal, or anything that asks the questions. `can_go_back` says whether there's a
+/// question before this one; each question can show its `explain` and `example` when asked.
 pub trait Prompter {
-    fn select(&mut self, q: &Question, choices: &[Choice], default: Option<usize>) -> Result<String>;
-    fn multiselect(&mut self, q: &Question, choices: &[Choice], defaults: &[usize]) -> Result<Vec<String>>;
-    /// `validate` returns the problem with an input, or `None` when it's fine.
+    fn select(
+        &mut self,
+        q: &Question,
+        choices: &[Choice],
+        current: Option<usize>,
+        can_go_back: bool,
+    ) -> Result<Step<String>>;
+    /// Options to check (those in `checked` start checked) and, with `q.extras`, lines of your own:
+    /// a new empty line appears after each one. `line` checks a typed line, `all` the whole answer.
+    #[allow(clippy::too_many_arguments)]
+    fn checklist(
+        &mut self,
+        q: &Question,
+        choices: &[Choice],
+        checked: &[usize],
+        extras: &[String],
+        line: Check<str>,
+        all: Check<[String]>,
+        can_go_back: bool,
+    ) -> Result<Step<Vec<String>>>;
     fn text(
         &mut self,
         q: &Question,
-        default: Option<&str>,
-        validate: &dyn Fn(&str) -> Option<String>,
-    ) -> Result<String>;
+        initial: Option<&str>,
+        check: Check<str>,
+        can_go_back: bool,
+    ) -> Result<Step<String>>;
+    fn yes_no(&mut self, q: &Question, current: bool, can_go_back: bool) -> Result<Step<bool>>;
+    /// A plain yes or no outside the questions, such as "push main to GitHub?".
     fn confirm(&mut self, message: &str, default: bool) -> Result<bool>;
-    /// One line per item; an empty line finishes.
-    fn list(&mut self, q: &Question, defaults: &[String]) -> Result<Vec<String>>;
+    /// The answers of a stage, one row each, under its gate question.
+    fn review(&mut self, heading: &str, rows: &[(String, String)]) -> Result<Review>;
     /// A heading or a short message between questions.
     fn say(&mut self, text: &str);
 }

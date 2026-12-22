@@ -16,7 +16,7 @@ use groundwork_domain::stage::Stage;
 use groundwork_domain::{stage_key, tree};
 use serde_json::{Value, json};
 
-use crate::ask::{Scope, ask_stage};
+use crate::ask::{Asked, Scope, ask_stage};
 use crate::catalog::load_catalog;
 use crate::merge::{Report, apply};
 use crate::plan::{build as build_plan, suggested_paths};
@@ -92,7 +92,22 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
             None if stage.tree => json!({}),
             None => {
                 let mut scope = Scope::new(&catalog, &state.answers);
-                ask_stage(prompter, stage, &mut scope)?
+                let draft = state.drafts.get(&stage.id).cloned();
+                match ask_stage(prompter, stage, &mut scope, draft.as_ref())? {
+                    Asked::Saved(answer) => {
+                        state.drafts.remove(&stage.id);
+                        answer
+                    }
+                    Asked::Stopped(draft) => {
+                        state.drafts.insert(stage.id.clone(), draft);
+                        save_state(ports, &state)?;
+                        prompter.say(&format!(
+                            "Your answers to {} are kept. Run groundwork init again to continue from them.",
+                            stage.title
+                        ));
+                        return Ok(outcome);
+                    }
+                }
             }
         };
 
@@ -124,10 +139,11 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
                 Some("foundation") => foundation_gate(ports, prompter, &state, &stage.id)?,
                 _ => true,
             };
+            // A stage with questions answered its gate at the review; the tree has no review.
             let agreed = passed
                 && match &stage.gate.question {
-                    Some(question) => prompter.confirm(question, true)?,
-                    None => true,
+                    Some(question) if stage.tree => prompter.confirm(question, true)?,
+                    _ => true,
                 };
             if !agreed {
                 save_state(ports, &state)?;
@@ -199,7 +215,14 @@ pub fn restage(ports: &Ports, prompter: &mut dyn Prompter, stage_id: &str, offli
         edit_tree(ports, prompter, &catalog, &state, &labels, &today)?
     } else {
         let mut scope = Scope::new(&catalog, &state.answers);
-        ask_stage(prompter, stage, &mut scope)?
+        let previous = state.answers.get(&stage.id).cloned();
+        match ask_stage(prompter, stage, &mut scope, previous.as_ref())? {
+            Asked::Saved(answer) => answer,
+            Asked::Stopped(_) => {
+                prompter.say(&format!("{} is unchanged.", stage.title));
+                return Ok(Report::default());
+            }
+        }
     };
     look_up_versions(ports, prompter, &catalog, stage, &mut answer, offline, &today);
     state.answers.insert(stage.id.clone(), answer);

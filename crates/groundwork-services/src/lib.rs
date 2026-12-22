@@ -7,6 +7,7 @@ pub mod doctor;
 pub mod init;
 pub mod merge;
 pub mod plan;
+pub mod recommend;
 pub mod status;
 pub mod versions;
 
