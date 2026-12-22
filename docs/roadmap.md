@@ -234,7 +234,15 @@ slice.
 - **Record what reality changed:** when a slice is done, it asks what differed from the plan and
   writes the answers under **"Decisions made while building it"** in the slice's document.
 
-**Done when:** you can go from a story to a scaffolded slice, and on to the next one.
+- **11 · Documentation:** documentation is written as you go, so this stage assembles rather than
+  writes. It builds `docs/README.md`, an index of every document, and lists what's missing: a
+  finished slice without its decisions list, a file tree marker that's no longer true, a page
+  document with a state left blank.
+- **12 · Reflection:** what the plan got right, where the estimate broke, what to change next time,
+  in `docs/reflection.md`, with a suggestion to update your catalog.
+
+**Done when:** you can go from a story to a scaffolded slice, and on to the next one, and a
+finished project gets its documentation index and its reflection.
 
 ## M8 · Learning
 

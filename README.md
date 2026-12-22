@@ -54,7 +54,7 @@ flowchart LR
   S3 --> S4["4 · User stories"] --> S5["5 · MVP and pages"] --> S6["6 · Options"] --> S7["7 · Stack"]
   S7 --> S8["8 · File system"] --> S9["9 · Foundation and CI/CD"] --> S10["10 · Feature loop"]
   S10 -->|next feature| S10
-  S10 --> S11["11 · Reflection"]
+  S10 --> S11["11 · Documentation"] --> S12["12 · Reflection"]
 ```
 
 Each stage asks its questions, writes its files and then stops so you can review them. You can
@@ -74,7 +74,8 @@ come back to any stage later. Your answers are kept in
 | **8 · File system** | nothing at first: it suggests the tree and opens it in your editor. You add, remove and rename, then confirm. | `docs/filesystem.md`, one comment per folder and a marker on each line (✅ exists · 🎯 MVP · ○ later), then the folders |
 | **9 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where each app is hosted | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/`, the host's config (`railway.json`, `render.yaml` or `wrangler.jsonc`), `docs/ci-cd.md` |
 | **10 · Feature loop** | which story is next, then an interview, four questions at a time, and the slice: contract, data, domain, service, adapters, client, tests. When the slice is done, what differed from the plan. The first two slices are always the walking skeleton and the app shell. | the feature's other documents (`data-model.md`, `architecture.md`, `vertical-slices.md`), the slice's folders, optionally a GitHub issue |
-| **11 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
+| **11 · Documentation** | nothing new: it assembles what the stages and slices already wrote, and lists what's missing (a slice without its "Decisions made while building it", a file tree marker that's no longer true) | `docs/README.md`, an index of every document |
+| **12 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
 
 ### Five documents per feature, tied together by name
 
