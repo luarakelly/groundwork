@@ -184,6 +184,7 @@ groundwork foundation              # set up tooling and CI/CD, check everything 
 groundwork feature new             # the feature loop: pick a story, plan and scaffold its slice
 groundwork learn structure <name>  # save a project's structure to your catalog
 groundwork learn stack <name>      # teach it a new language or framework from a real project
+groundwork catalog outdated        # list the catalog's pinned versions that are behind
 groundwork status                  # where you are: stages done, open decisions, next step
 groundwork doctor                  # check git, gh, just, Docker and act are installed
 ```

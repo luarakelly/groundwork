@@ -137,6 +137,18 @@ working" below).
 - Each choice writes `docs/tech-stack.md` and a decision record.
 - Contracts: JSON Schema and OpenAPI, generated into each chosen language.
 
+### Keeping the catalog working
+
+The catalog is the part most likely to break, because every tool in it keeps releasing new
+versions. Two things guard it:
+
+- **A check for every stack.** groundwork's own CI sets up a project from an answers file for each
+  stack and combination, and runs that project's `just check`. It runs on every change to the
+  catalog and once a week, so a template that stops working is caught before you use it.
+- **`groundwork catalog outdated`.** It compares every version the catalog pins with npm, PyPI and
+  crates.io, and lists the ones that are behind. This is the research stage's rule (check the
+  current version of every tool you name) as a command.
+
 **Done when (MVP):** a React + Vite client with a FastAPI server and PostgreSQL can be set up end
 to end. **Done when (all):** every stack above is in the catalog and passes its checks.
 
