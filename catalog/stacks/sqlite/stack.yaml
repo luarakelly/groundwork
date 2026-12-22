@@ -1,0 +1,14 @@
+# SQLite, as Twinora Lab's MVP uses it: Python's sqlite3, WAL, plain numbered SQL migrations.
+id: sqlite
+part: database
+label: SQLite
+reference: Twinora Lab
+fits: [web-app, server]
+requires: [fastapi]
+# Recommended when the scope says one machine, one user or a few.
+recommended_when: { question: scope.users, in: [just-me, a-few] }
+tools:
+  - { name: sqlite, registry: none, version: "bundled with Python" }
+recipes:
+  db-migrate:
+    - uv run --directory apps/{{ app }} python -m {{ app_py }}.adapters.outbound.db.sqlite.migrator

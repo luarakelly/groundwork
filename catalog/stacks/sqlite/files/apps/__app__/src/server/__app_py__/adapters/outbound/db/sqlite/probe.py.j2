@@ -1,0 +1,19 @@
+"""DatabaseProbe, with SQLite: can the database file be opened and queried?"""
+
+import sqlite3
+from pathlib import Path
+
+from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect
+
+
+class SqliteDatabaseProbe:
+    def __init__(self, path: Path) -> None:
+        self._path = path
+
+    def is_reachable(self) -> bool:
+        try:
+            with connect(self._path) as connection:
+                connection.execute("SELECT 1").fetchone()
+        except sqlite3.Error:
+            return False
+        return True

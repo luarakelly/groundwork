@@ -1,0 +1,30 @@
+"""The migration runner, against a real SQLite file."""
+
+from pathlib import Path
+
+from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect
+from {{ app_py }}.adapters.outbound.db.sqlite.migrator import apply_migrations
+
+
+def test_each_migration_is_applied_once(tmp_path: Path) -> None:
+    with connect(tmp_path / "test.db") as connection:
+        first = apply_migrations(connection)
+        second = apply_migrations(connection)
+
+    assert first == ["0001_init"]
+    assert second == []
+
+
+def test_a_failing_migration_leaves_nothing_behind(tmp_path: Path) -> None:
+    migrations = tmp_path / "migrations"
+    migrations.mkdir()
+    (migrations / "0001_broken.sql").write_text("CREATE TABLE half (id TEXT); NOT SQL;", encoding="utf-8")
+
+    with connect(tmp_path / "test.db") as connection:
+        try:
+            apply_migrations(connection, migrations)
+        except Exception:
+            connection.rollback()
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+
+    assert "half" not in tables
