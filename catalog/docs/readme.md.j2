@@ -1,0 +1,14 @@
+<!-- groundwork:start: written by groundwork's Idea stage. Edit outside these markers, or re-run the stage. -->
+# {{ project.name }}
+
+{{ idea.problem }}
+
+{% for r in idea.roles %}
+- **{{ r.role }}:** {{ r.does }}
+{% endfor %}
+
+**Scope rule:** {{ idea.scope_rule }}
+
+The plan is in [docs/](docs/): the [scope](docs/scope.md), the [idea](docs/idea.md) and, as the stages
+go on, the use cases, user stories, pages, architecture and stack.
+<!-- groundwork:end -->

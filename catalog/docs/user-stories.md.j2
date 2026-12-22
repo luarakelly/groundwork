@@ -1,0 +1,16 @@
+# {{ item.name }}: user stories
+
+Priority: **M** must (the MVP) · **S** should · **C** could.
+{% for s in item.stories %}
+
+## {{ s.id }} {{ s.title }} ({{ s.priority }}) · {{ s.use_case }}
+
+As {{ s.as_a | article }}, I want {{ s.i_want }}, so that {{ s.so_that }}.
+
+{% for c in s.criteria %}
+- {{ c }}
+{% endfor %}
+{% else %}
+
+No stories yet: they're written in stage 4 · User stories.
+{% endfor %}

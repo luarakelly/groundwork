@@ -1,0 +1,23 @@
+# Tech stack
+
+Each choice, with its reason, and every version looked up on {{ today }}. The catalog pins the
+versions the templates use; where the current version is newer, `groundwork catalog outdated` lists it.
+
+| Part | Choice | Reason |
+|---|---|---|
+{% if stack.client %}| Client | {{ stack.client | label("stacks") }} | {{ stack.client_reason }} |
+{% endif %}
+{% if stack.server %}| Server | {{ stack.server | label("stacks") }} | {{ stack.server_reason }} |
+{% endif %}
+{% if stack.database %}| Database | {{ stack.database | label("stacks") }} | {{ stack.database_reason }} |
+{% endif %}
+{% if stack.host %}| Hosting | {{ stack.host | label("hosts") }} | {{ stack.host_reason }} |
+{% endif %}
+
+## Versions
+
+| Tool | Registry | Pinned | Current | Checked |
+|---|---|---|---|---|
+{% for t in stack_versions %}
+| {{ t.name }} | {{ t.registry }} | {{ t.pinned }} | {{ t.current }} | {{ t.checked }} |
+{% endfor %}

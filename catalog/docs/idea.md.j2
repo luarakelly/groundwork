@@ -1,0 +1,31 @@
+# Idea
+
+{{ idea.problem }}
+
+## Who uses it
+
+| Role | What they do |
+|---|---|
+{% for r in idea.roles %}
+| {{ r.role }} | {{ r.does }} |
+{% endfor %}
+
+## The core actions
+
+{% for a in idea.actions %}
+- {{ a }}
+{% endfor %}
+
+## What it won't do
+
+{% for w in idea.wont_do %}
+- {{ w }}
+{% else %}
+Nothing written yet.
+{% endfor %}
+
+## The scope rule
+
+> {{ idea.scope_rule }}
+
+Every feature request is checked against this sentence.

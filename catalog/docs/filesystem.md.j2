@@ -1,0 +1,28 @@
+# File system
+
+Every file groundwork created, after your edit in stage 8 · File system. groundwork keeps this page
+up to date when it changes the tree; change it by hand only to explain a folder.
+
+```text
+{% for line in tree %}
+{{ line }}
+{% endfor %}
+```
+
+## Where things go
+
+| Folder | What goes in it |
+|---|---|
+| `apps/{{ app }}/docs/` | the app's scope, and per feature its use cases, user stories, slices, architecture and data model |
+{% if parts.server %}
+| `apps/{{ app }}/{{ app_py }}_contracts/` | the contracts, written first: OpenAPI, JSON Schemas and the ports. Both sides generate their types from them |
+| `apps/{{ app }}/src/server/{{ app_py }}/` | the server, in layers: `domain/`, `services/`, `api/`, `adapters/`, wired in `dependencies/` |
+{% endif %}
+{% if parts.client %}
+| `apps/{{ app }}/src/client/app/` | the client: `pages/`, `features/`, `navigation/`, `shared/`, `styles/` |
+{% endif %}
+| `apps/{{ app }}/tests/` | the tests, mirroring `src/` |
+| `docs/` | the project's documents: scope, idea, research, MVP, pages, architecture, stack and decisions |
+| `infra/` | how it's built and run: Docker, and the host's configuration |
+| `.github/workflows/` | CI, which only calls `just` recipes |
+| `.groundwork/base/` | what groundwork last wrote, so it can merge its changes with yours. Not committed: in a fresh clone, the hashes in `groundwork.yaml` show which files you changed |

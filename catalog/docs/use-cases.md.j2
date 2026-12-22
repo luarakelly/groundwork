@@ -1,0 +1,41 @@
+# {{ item.name }}: use cases
+
+```mermaid
+flowchart LR
+{% for a in item.actors %}
+  {{ a.id }}(("👤 {{ a.name }}"))
+{% endfor %}
+  subgraph {{ item.slug | replace("-", "_") }}["{{ app_title }}: {{ item.name }}"]
+{% for u in item.use_cases %}
+    {{ u.node }}(["{{ u.id }} {{ u.title }}"])
+{% endfor %}
+  end
+{% for u in item.use_cases %}
+  {{ u.actor_node }} --- {{ u.node }}
+{% endfor %}
+{% for u in item.use_cases %}
+{% for target in u.include_nodes %}
+  {{ u.node }} -. «include» .-> {{ target }}
+{% endfor %}
+{% for target in u.extend_nodes %}
+  {{ u.node }} -. «extend» .-> {{ target }}
+{% endfor %}
+{% endfor %}
+```
+
+| ID | Use case | Actor | Precondition |
+|---|---|---|---|
+{% for u in item.use_cases %}
+| {{ u.id }} | {{ u.title }} | {{ u.actor }} | {{ u.precondition or "none" }} |
+{% endfor %}
+
+## Descriptions
+{% for u in item.use_cases %}
+
+### {{ u.id }} {{ u.title }}
+- **Actor:** {{ u.actor }}. **Precondition:** {{ u.precondition or "none" }}.
+- **Main flow:** {{ u.main_flow | join(" → ") }}.
+{% if u.alternatives %}
+- **Alternatives:** {{ u.alternatives | join(" ") }}
+{% endif %}
+{% endfor %}

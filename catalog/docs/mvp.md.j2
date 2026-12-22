@@ -1,0 +1,22 @@
+# The MVP
+
+The stories that must be done for the first release, by feature.
+{% for f in features %}
+{% set mvp_stories = f.stories | selectattr("mvp") | list %}
+{% if mvp_stories %}
+
+## {{ f.name }}
+
+{% for s in mvp_stories %}
+- **{{ s.id }}** {{ s.title }} · {{ s.use_case }}
+{% endfor %}
+{% endif %}
+{% endfor %}
+
+## The pages and modals
+
+| Name | Kind | URL |
+|---|---|---|
+{% for p in mvp_pages.pages %}
+| [{{ p.name }}](pages/{{ p.slug }}.md) | {{ p.kind }} | {{ p.url or "" }} |
+{% endfor %}

@@ -1,0 +1,49 @@
+# Research
+
+Bounded: it ends when there's enough to make the architectural decisions.
+
+## What we don't know yet
+
+{% for u in research.unknowns %}
+- {{ u }}
+{% endfor %}
+
+## Patterns that apply
+
+{% for p in research.patterns %}
+- {{ p }}
+{% else %}
+None named yet.
+{% endfor %}
+
+## The tools considered
+
+{% for t in versions %}
+{% if loop.first %}
+| Tool | Registry | Current version | Checked |
+|---|---|---|---|
+{% endif %}
+| {{ t.name }} | {{ t.registry }} | {{ t.version }} | {{ t.checked }} |
+{% else %}
+None named yet.
+{% endfor %}
+
+{% if research.tradeoffs %}
+## The trade-offs
+
+{{ research.tradeoffs }}
+
+{% endif %}
+{% if research.others_tried %}
+## What others tried
+
+{{ research.others_tried }}
+
+{% endif %}
+## Sources
+
+{% for s in research.sources %}
+- {{ s }}
+{% else %}
+None yet.
+{% endfor %}

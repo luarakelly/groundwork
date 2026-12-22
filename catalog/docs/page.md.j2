@@ -1,0 +1,37 @@
+# {{ item.name }} ({{ item.kind }})
+
+{% if item.url %}**URL:** {{ item.url }}
+
+{% endif %}
+A mockup is for layout only: the app keeps its own colours and styles.
+
+## Layout
+
+{% for l in item.layout %}
+{{ loop.index }}. {{ l }}
+{% endfor %}
+
+## States
+
+| State | What the user sees |
+|---|---|
+| Loading | {{ item.loading }} |
+| Empty | {{ item.empty }} |
+| Error | {{ item.error }} |
+| Normal | {{ item.normal }} |
+
+## Interactions
+
+{% for i in item.interactions %}
+- {{ i }}
+{% endfor %}
+{% if item.mockup_elements %}
+
+## Mockup elements
+
+| Element | Built |
+|---|---|
+{% for e in item.mockup_elements %}
+| {{ e.name }} | {% if e.status == "now" %}now{% else %}disabled, with "Coming soon"{% endif %} |
+{% endfor %}
+{% endif %}

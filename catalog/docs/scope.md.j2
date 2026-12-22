@@ -1,0 +1,22 @@
+# Scope
+
+Written in stage 0 · Scope, before the idea. Every later stage reads it: a small project gets fewer
+questions and shorter documents.
+
+| | |
+|---|---|
+| **Kind of project** | {{ scope.kind | label("scope.kind") }} |
+| **Who uses it** | {{ scope.users | label("scope.users") }} |
+| **Owner, who approves trade-offs** | {{ scope.owner }} |
+| **Where it runs** | {{ scope.runs | label("scope.runs") }} |
+| **Deadline** | {{ scope.deadline or "none" }} |
+| **Rigour** | {{ scope.rigour | label("scope.rigour") }} |
+| **Size** | {{ scope.size | label("scope.size") }} |
+
+## What's risky
+
+{% for r in scope.risks %}
+- {{ r | label("scope.risks") }}
+{% else %}
+Nothing named as risky.
+{% endfor %}

@@ -1,0 +1,42 @@
+# Architecture
+
+{{ project.name }} follows groundwork's architecture standard: one monorepo, with hexagonal layers
+inside each app, and dependencies that point inward, towards the domain.
+
+## Options
+
+| | |
+|---|---|
+| **Platform** | {{ options.platform | label("options.platform") }} |
+| **Parts** | {% if parts.client %}a client{% endif %}{% if parts.client and parts.server %}, {% endif %}{% if parts.server %}a server{% endif %}{% if parts.database %}, a database{% endif %} |
+{% if options.languages %}| **Languages** | {{ options.languages | join(", ") }} |
+{% endif %}
+{% if options.themes %}| **Themes** | {{ options.themes | label("options.themes") }} |
+{% endif %}
+{% if options.animations is not none %}| **Animations** | {{ "yes" if options.animations else "no" }} |
+{% endif %}
+{% if options.offline is not none %}| **Offline** | {{ "yes" if options.offline else "no" }} |
+{% endif %}
+| **Login** | {{ "yes" if options.login else "no" }} |
+
+## The layers
+
+```mermaid
+flowchart LR
+  API["api/<br/>driving adapters"] --> IN["inbound ports"]
+  IN --> SVC["services/"]
+  SVC --> DOM["domain/"]
+  SVC --> OUT["outbound ports"]
+  ADP["adapters/outbound/<br/>driven adapters"] -. implements .-> OUT
+  DEP["dependencies/<br/>composition root"] -. wires .-> API
+```
+
+## Decisions
+
+| Decision | Reason | Record |
+|---|---|---|
+{% for d in decisions %}
+| {{ d.title }} | {{ d.reason }} | [{{ d.number }}](adr/{{ d.file }}) |
+{% else %}
+| (made in stage 7 · Stack) | | |
+{% endfor %}

@@ -1,0 +1,40 @@
+# {{ app_title }}
+
+{{ idea.problem }}
+
+**Scope rule:** {{ idea.scope_rule }}
+
+## Out of scope
+
+{% for w in idea.wont_do %}
+- {{ w }}
+{% else %}
+Nothing written yet.
+{% endfor %}
+
+## Features
+
+{% if features %}
+| Prefix | Feature | Use cases | Stories |
+|---|---|---|---|
+{% for f in features %}
+| **{{ f.prefix }}** | [{{ f.name }}](features/{{ f.slug }}/use-cases.md) | {{ f.use_cases | length }} | {{ f.stories | length }} |
+{% endfor %}
+{% else %}
+Written in stage 3 · Use cases.
+{% endif %}
+
+## Build order
+
+1. **S0**, the walking skeleton: the smallest path through every layer, proving they connect.
+{% if parts.client %}
+2. **SH**, the app shell: the layout, navigation and error handling every page shares.
+{% endif %}
+{% for f in features %}
+{{ loop.index + (2 if parts.client else 1) }}. **{{ f.prefix }}**, {{ f.name }}
+{% endfor %}
+
+## Definition of done
+
+A slice is done when `just check` passes, every acceptance criterion of its stories has a passing
+test named after it, and the documents are updated wherever reality differed from the plan.
