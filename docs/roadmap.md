@@ -105,8 +105,14 @@ Turn answers into documents with templates.
   GitHub and in VS Code, numbered UC-A1, UC-A2…
 - **User stories:** "As a… I want… so that…", Given/When/Then criteria and a priority (M/S/C),
   written as a table and numbered to match their use case (US-A1…).
-- **MVP and pages:** `docs/mvp.md`, and one `docs/pages/<page>.md` per page or modal with its
-  layout, states and interactions.
+- **MVP and pages:** `docs/mvp.md`, and one `docs/pages/<page>.md` per page or modal, starting
+  from the core actions (each action becomes a page or a modal):
+  - **Layout:** what's on it, in what order, and what matters most.
+  - **States:** loading, empty, error and the normal case. Each one is asked for, so the empty state
+    is decided now, not in a redesign.
+  - **Interactions:** what each control does, and what changes in the URL.
+  - **Mockup elements:** for each one, built now, or shown disabled with "Coming soon" because a
+    later feature owns it. A mockup is for layout only: the app keeps its own colours.
 - **Options:** platform, languages, dark and light themes, animations, offline use, login.
 - Re-running a stage updates its documents without losing anything you edited by hand. This is
   the hardest part of the engine: groundwork keeps the copy it last wrote in `.groundwork/`, merges
