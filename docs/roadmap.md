@@ -202,13 +202,37 @@ the next push.
 
 ## M7 · Feature loop
 
+The loop from the series' last part: define, document, contract, build, record, then the next
+slice.
+
+- **The first two slices are always the same:** S0, the walking skeleton (the smallest path through
+  every layer, proving they connect), then SH, the app shell (layout, navigation and error handling
+  every page shares). Then one feature at a time.
 - `groundwork feature new`: pick the next story.
-- Plan its vertical slice by asking about each row: Contract, Migration, Domain, Service, Adapters,
-  Client, Tests.
-- Write the slice into `docs/features/<feature>/vertical-slices.md` and create its folders and
-  empty test files, each test named after its acceptance criterion.
-- Optionally open it as a GitHub issue, with `gh issue create`.
-- Finishing a feature leads to the documentation and reflection stages.
+- **Read before asking.** It shows what's already decided: the app's scope rule, its "out of scope"
+  list and build order, and the feature's use cases and stories, so you're never asked twice.
+- **Then an interview, four questions at a time,** each with two to four options and a recommended
+  one: who and why, scope (checked against the scope rule), screens and routes, mockup elements,
+  data, background work, rules and edge cases, and dependencies.
+- **A summary before anything is written:** the scope in five to ten bullets, the routes, the
+  decisions and the proposed slices. Nothing is written until you approve it.
+- **The documents:** `data-model.md` and `architecture.md` for the feature, then the slice in
+  `vertical-slices.md`, one table with a row per layer: Contract, Migration, Domain, Service,
+  Adapters, Client, Tests.
+- **The scaffold:** the slice's folders, and an empty test for each acceptance criterion, named
+  after it. Optionally a GitHub issue, with `gh issue create`.
+- **Before a slice starts:** `git fetch` and `gh pr list`. If an earlier slice isn't merged into
+  `main` yet, it stops. Then it creates the branch, `feat/<slice-ids>-<topic>`, from an up-to-date
+  `main`.
+- **The build order is fixed,** and each step has its test: contract (regenerate the types),
+  migration, domain and service, adapter (integration test on the real database), route (API
+  test), client (hook, components, page), end-to-end test.
+- **Done means:** `just check` passes, every acceptance criterion has a passing test (the gate),
+  the documents are updated where reality differed, and the file tree's markers are ✅.
+- **The pull request:** a description with what the slice does, which decisions to check, how to
+  test it by hand and which checks ran, opened with `gh pr create`.
+- **Record what reality changed:** when a slice is done, it asks what differed from the plan and
+  writes the answers under **"Decisions made while building it"** in the slice's document.
 
 **Done when:** you can go from a story to a scaffolded slice, and on to the next one.
 
