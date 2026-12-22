@@ -95,7 +95,13 @@ Turn answers into documents with templates.
 - **MVP and pages:** `docs/mvp.md`, and one `docs/pages/<page>.md` per page or modal with its
   layout, states and interactions.
 - **Options:** platform, languages, dark and light themes, animations, offline use, login.
-- Re-running a stage updates its documents without losing anything you edited by hand.
+- Re-running a stage updates its documents without losing anything you edited by hand. This is
+  the hardest part of the engine: groundwork keeps the copy it last wrote in `.groundwork/`, merges
+  your version, that copy and the new one, shows you the diff, and stops at any conflict for you to
+  resolve.
+- Every document template has snapshot tests, so a change to a template shows exactly what it
+  changes in the output.
+- Mermaid has no use-case diagram, so use cases are drawn as a flowchart, the way Twinora does it.
 
 **Done when:** a new project gets its scope, idea, use cases, user stories, MVP and page documents
 from the questions alone.
