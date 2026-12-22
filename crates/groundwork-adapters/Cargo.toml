@@ -1,0 +1,28 @@
+[package]
+name = "groundwork-adapters"
+description = "groundwork's driven adapters: terminal prompts, files, templates, the catalog, registries, commands."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+etcetera.workspace = true
+groundwork-contracts.workspace = true
+groundwork-domain.workspace = true
+inquire.workspace = true
+minijinja.workspace = true
+rust-embed.workspace = true
+serde.workspace = true
+serde-saphyr.workspace = true
+serde_json.workspace = true
+ureq.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true
