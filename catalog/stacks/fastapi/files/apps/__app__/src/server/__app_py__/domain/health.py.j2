@@ -1,0 +1,21 @@
+"""What the health check reports."""
+
+from dataclasses import dataclass
+from typing import Literal
+
+Status = Literal["ok", "degraded"]
+
+
+@dataclass(frozen=True)
+class Health:
+{% if stacks.database %}
+    database_reachable: bool
+
+    @property
+    def status(self) -> Status:
+        return "ok" if self.database_reachable else "degraded"
+{% else %}
+    @property
+    def status(self) -> Status:
+        return "ok"
+{% endif %}

@@ -1,0 +1,28 @@
+[project]
+name = "{{ project.slug }}-{{ app }}"
+version = "0.1.0"
+description = "{{ app_title }}: the server"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>={{ v['fastapi'] }}",
+  "pydantic>={{ v['pydantic'] }}",
+  "uvicorn>={{ v['uvicorn'] }}",
+]
+
+[build-system]
+requires = ["hatchling>={{ v['hatchling'] }}"]
+build-backend = "hatchling.build"
+
+# Two import packages, each folder named like its import:
+#   src/server/{{ app_py }}  -> {{ app_py }}            (the server)
+#   {{ app_py }}_contracts   -> {{ app_py }}_contracts  (the contracts and their generated models)
+[tool.hatch.build.targets.wheel]
+packages = ["src/server/{{ app_py }}", "{{ app_py }}_contracts"]
+
+# The generated models are git-ignored, but they ship with the server when they exist.
+[tool.hatch.build]
+artifacts = ["{{ app_py }}_contracts/generated/*.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/server"]
+addopts = "-q --import-mode=importlib"

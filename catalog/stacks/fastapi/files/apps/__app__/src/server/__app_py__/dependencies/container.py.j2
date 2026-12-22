@@ -1,0 +1,31 @@
+"""Binds each port to its adapter. Swapping an adapter changes one line here."""
+
+from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
+
+{% if stacks.database == "sqlite" %}
+from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect
+from {{ app_py }}.adapters.outbound.db.sqlite.migrator import apply_migrations
+from {{ app_py }}.adapters.outbound.db.sqlite.probe import SqliteDatabaseProbe
+{% endif %}
+from {{ app_py }}.api.health import health_router
+from {{ app_py }}.config import Config, load_config
+from {{ app_py }}.services.health import HealthService
+
+
+def build_app(config: Config | None = None) -> FastAPI:
+    config = config or load_config()
+    app = FastAPI(title="{{ app_title }}")
+{% if stacks.database == "sqlite" %}
+
+    with connect(config.database_path) as connection:
+        apply_migrations(connection)
+    app.include_router(health_router(HealthService(SqliteDatabaseProbe(config.database_path))))
+{% else %}
+    app.include_router(health_router(HealthService()))
+{% endif %}
+
+    # The built client, served by the same process in production (CLIENT_DIST); Vite serves it in development.
+    if config.client_dist is not None and config.client_dist.is_dir():
+        app.mount("/", StaticFiles(directory=config.client_dist, html=True), name="client")
+    return app

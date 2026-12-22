@@ -1,0 +1,9 @@
+"""What the core offers: the health use case."""
+
+from typing import Protocol
+
+from {{ app_py }}.domain.health import Health
+
+
+class HealthCheck(Protocol):
+    def check(self) -> Health: ...

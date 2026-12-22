@@ -1,0 +1,58 @@
+# {{ project.name }}: the Python workspace root, managed by uv. It isn't a package itself:
+# `uv sync` installs every member and the dev tools into one .venv/ and writes uv.lock.
+
+[tool.uv.workspace]
+members = ["apps/{{ app }}"]
+
+[dependency-groups]
+dev = [
+  "datamodel-code-generator>={{ v['datamodel-code-generator'] }}",
+  "httpx2>={{ v['httpx2'] }}",  # FastAPI's TestClient
+  "import-linter>={{ v['import-linter'] }}",
+  "mypy>={{ v['mypy'] }}",
+  "pytest>={{ v['pytest'] }}",
+  "ruff>={{ v['ruff'] }}",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["apps/{{ app }}/{{ app_py }}_contracts/generated"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["{{ app_py }}", "{{ app_py }}_contracts"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "apps/{{ app }}/src/server:apps/{{ app }}"
+explicit_package_bases = true
+exclude = ["{{ app_py }}_contracts/generated/"]
+
+[[tool.mypy.overrides]]
+module = ["{{ app_py }}_contracts.generated.*"]
+ignore_errors = true
+
+# The dependency rule, checked by `just lint` (docs/architecture-standard.md, section 2).
+[tool.importlinter]
+root_packages = ["{{ app_py }}"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "The layers point inward"
+type = "layers"
+layers = [
+  "{{ app_py }}.dependencies",
+  "{{ app_py }}.api | {{ app_py }}.adapters",
+  "{{ app_py }}.services",
+  "{{ app_py }}.domain",
+]
+
+[[tool.importlinter.contracts]]
+name = "The core never meets a framework"
+type = "forbidden"
+source_modules = ["{{ app_py }}.domain", "{{ app_py }}.services"]
+forbidden_modules = ["fastapi", "pydantic", "starlette", "uvicorn"]

@@ -1,0 +1,29 @@
+# The index: every feature's paths and schemas. Each feature keeps its own files in its folder.
+openapi: 3.1.0
+info:
+  title: {{ app_title }}
+  version: 0.1.0
+paths:
+  /api/v1/health:
+    get:
+      operationId: getHealth
+      summary: Whether the server{% if stacks.database %} and its database are{% else %} is{% endif %} up
+      responses:
+        "200":
+          description: The server is up
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        default:
+          description: An error
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+components:
+  schemas:
+    HealthResponse:
+      $ref: "./health/dtos/health-response.schema.json"
+    Problem:
+      $ref: "./shared/dtos/problem.schema.json"

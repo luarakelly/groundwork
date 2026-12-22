@@ -1,0 +1,41 @@
+# The FastAPI server stack, taken from Twinora Lab (apps/lab/src/server).
+id: fastapi
+part: server
+label: Python + FastAPI
+reference: Twinora Lab
+fits: [web-app, server]
+# The versions the templates pin. `groundwork catalog outdated` compares them with PyPI.
+tools:
+  - { name: fastapi, registry: pypi, version: "0.168.4" }
+  - { name: uvicorn, registry: pypi, version: "0.58.0" }
+  - { name: pydantic, registry: pypi, version: "2.14.4" }
+  - { name: hatchling, registry: pypi, version: "1.33.0" }
+  - { name: ruff, registry: pypi, version: "0.17.8" }
+  - { name: mypy, registry: pypi, version: "2.5.0" }
+  - { name: pytest, registry: pypi, version: "9.2.0" }
+  - { name: httpx2, registry: pypi, version: "2.18.1" }
+  - { name: import-linter, registry: pypi, version: "2.18" }
+  - { name: datamodel-code-generator, registry: pypi, version: "0.115.0" }
+  - { name: uv, registry: pypi, version: "0.14.0" }
+  - { name: python, registry: none, version: "3.12" }
+# What each standard recipe runs for this stack (docs/architecture-standard.md, section 4).
+recipes:
+  setup:
+    - uv sync
+  contracts:
+    - uv run datamodel-codegen --input apps/{{ app }}/{{ app_py }}_contracts/openapi.yaml --input-file-type openapi --output apps/{{ app }}/{{ app_py }}_contracts/generated/models.py --output-model-type pydantic_v2.BaseModel --use-annotated --use-title-as-name --disable-timestamp
+  lint:
+    - uv run ruff check apps/{{ app }}/src/server apps/{{ app }}/tests/server
+    - uv run ruff format --check apps/{{ app }}/src/server apps/{{ app }}/tests/server
+    - uv run lint-imports
+  format:
+    - uv run ruff format apps/{{ app }}/src/server apps/{{ app }}/tests/server
+    - uv run ruff check --fix apps/{{ app }}/src/server apps/{{ app }}/tests/server
+  typecheck:
+    - uv run mypy apps/{{ app }}/src/server
+  test:
+    - uv run pytest apps/{{ app }}/tests/server
+  build:
+    - uv build --package {{ project.slug }}-{{ app }} --out-dir apps/{{ app }}/dist-server
+  dev-server:
+    - uv run --directory apps/{{ app }} uvicorn {{ app_py }}.main:create_app --factory --host 127.0.0.1 --port 8000 --reload

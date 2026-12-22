@@ -1,0 +1,22 @@
+"""GET /api/v1/health, as written in {{ app_py }}_contracts/openapi.yaml."""
+
+from fastapi import APIRouter
+
+from {{ app_py }}_contracts.generated.models import HealthResponse
+from {{ app_py }}_contracts.health.ports.inbound import HealthCheck
+
+
+def health_router(health: HealthCheck) -> APIRouter:
+    router = APIRouter()
+
+    @router.get("/api/v1/health", response_model=HealthResponse)
+    def get_health() -> HealthResponse:
+        result = health.check()
+{% if stacks.database %}
+        database = "ok" if result.database_reachable else "unreachable"
+        return HealthResponse.model_validate({"status": result.status, "database": database})
+{% else %}
+        return HealthResponse.model_validate({"status": result.status})
+{% endif %}
+
+    return router

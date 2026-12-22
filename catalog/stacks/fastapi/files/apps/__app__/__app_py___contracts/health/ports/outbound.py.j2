@@ -1,0 +1,8 @@
+{% if stacks.database %}"""What the core needs from outside to report its health."""
+
+from typing import Protocol
+
+
+class DatabaseProbe(Protocol):
+    def is_reachable(self) -> bool: ...
+{% endif %}

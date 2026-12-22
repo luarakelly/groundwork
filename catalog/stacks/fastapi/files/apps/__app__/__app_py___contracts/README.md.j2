@@ -1,0 +1,29 @@
+# {{ app_title }}: contracts
+
+Written before either side, in a neutral format: JSON Schema 2020-12 and OpenAPI 3.1, one folder per
+feature, all listed by [`openapi.yaml`](openapi.yaml). `just contracts` generates the types for each
+side into the git-ignored `generated/` folder:
+
+| Side | Generated with | Into |
+|---|---|---|
+| server | datamodel-code-generator | `generated/models.py` (Pydantic) |
+{% if parts.client %}| client | openapi-typescript | `generated/api.d.ts` |
+{% endif %}
+
+## Errors
+
+Every error leaves the server as `application/problem+json` ([`shared/dtos/problem.schema.json`](shared/dtos/problem.schema.json))
+with a machine-readable `code`. The client switches on `code`, never on the message.
+
+| Code | When |
+|---|---|
+| `validation_failed` | the request doesn't match its schema |
+| `not_found` | the thing asked for doesn't exist |
+
+## Ports → implementations
+
+| Port | Kind | Implemented by |
+|---|---|---|
+| `health.ports.inbound.HealthCheck` | inbound | `{{ app_py }}.services.health.HealthService` |
+{% if stacks.database == "sqlite" %}| `health.ports.outbound.DatabaseProbe` | outbound | `{{ app_py }}.adapters.outbound.db.sqlite.probe.SqliteDatabaseProbe` |
+{% endif %}

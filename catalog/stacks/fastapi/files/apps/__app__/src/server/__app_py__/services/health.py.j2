@@ -1,0 +1,19 @@
+"""S0, the walking skeleton: the smallest path through every layer."""
+
+from {{ app_py }}.domain.health import Health
+{% if stacks.database %}
+from {{ app_py }}_contracts.health.ports.outbound import DatabaseProbe
+{% endif %}
+
+
+class HealthService:
+{% if stacks.database %}
+    def __init__(self, probe: DatabaseProbe) -> None:
+        self._probe = probe
+
+    def check(self) -> Health:
+        return Health(database_reachable=self._probe.is_reachable())
+{% else %}
+    def check(self) -> Health:
+        return Health()
+{% endif %}

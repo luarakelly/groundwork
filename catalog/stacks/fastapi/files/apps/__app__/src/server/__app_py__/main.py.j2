@@ -1,0 +1,9 @@
+"""The FastAPI app, built by the composition root. `just dev` serves it with uvicorn."""
+
+from fastapi import FastAPI
+
+from {{ app_py }}.dependencies.container import build_app
+
+
+def create_app() -> FastAPI:
+    return build_app()

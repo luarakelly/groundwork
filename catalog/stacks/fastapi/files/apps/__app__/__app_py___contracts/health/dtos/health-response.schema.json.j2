@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HealthResponse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status"{% if stacks.database %}, "database"{% endif %}],
+  "properties": {
+    "status": { "type": "string", "enum": ["ok", "degraded"] }{% if stacks.database %},
+    "database": { "type": "string", "enum": ["ok", "unreachable"] }{% endif %}
+
+  }
+}
