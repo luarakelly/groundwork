@@ -193,3 +193,8 @@ groundwork status                  # where you are: stages done, open decisions,
 - [The architecture standard](docs/architecture-standard.md): layers, responsibilities, rules, and
   the mapping for each stack
 - [The roadmap](docs/roadmap.md): the step-by-step plan for building groundwork
+
+## License
+
+**View only.** You may read this repository, but you may not use, copy, modify or redistribute any
+of it without written permission. See [LICENSE](LICENSE).

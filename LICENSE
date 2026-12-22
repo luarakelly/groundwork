@@ -1,0 +1,31 @@
+groundwork: view-only license
+
+Copyright (c) 2026 luarakelly. All rights reserved.
+
+This repository, including its source code, documentation, templates, diagrams and all other
+files (the "Work"), is published so that it can be read. It is not open source.
+
+1. What you may do
+   You may view and read the Work, on GitHub or in a copy downloaded only for that purpose.
+
+2. What you may not do
+   Without prior written permission from the copyright holder, you may not:
+   a. use, run or install the Work, or any part of it, for any purpose;
+   b. copy, reproduce or redistribute the Work, or any part of it;
+   c. modify the Work or create derivative works based on it;
+   d. include the Work, or any part of it, in another project, product or service;
+   e. sell, sublicense or otherwise make the Work available to others.
+
+3. Contributions
+   Opening an issue or a pull request gives you no rights in the Work beyond those in section 1.
+
+4. GitHub
+   Nothing in this license limits the rights GitHub's Terms of Service grant to GitHub users, such
+   as viewing the repository and forking it on GitHub. Those rights do not include any permission
+   listed in section 2.
+
+5. No warranty
+   The Work is provided "as is", without warranty of any kind. In no event shall the copyright
+   holder be liable for any claim, damages or other liability arising from the Work.
+
+To ask for permission, open an issue in this repository.
