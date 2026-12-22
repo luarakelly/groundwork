@@ -1,0 +1,20 @@
+id: foundation
+number: 9
+title: Foundation and CI/CD
+intro: >-
+  The tooling is in place; now it has to pass on the empty project, on your machine and in CI, before
+  any feature starts.
+questions:
+  - id: github
+    type: text
+    message: "The GitHub repository, as owner/name"
+    help: Leave it empty to set it up later.
+    required: false
+  - id: protect_main
+    type: confirm
+    message: "Once the pipeline is green, protect main (changes only through pull requests, with the checks passing)?"
+    default: false
+outputs: []
+gate:
+  check: foundation
+  question: Does just check pass, and did the first push run a green pipeline?

@@ -1,0 +1,47 @@
+id: options
+number: 6
+title: Options
+intro: The platform and the options. They decide which later questions are asked.
+questions:
+  - id: platform
+    type: select
+    message: What's the platform?
+    options:
+      - { value: web-app, label: "A web app" }
+      - { value: landing-page, label: "A landing page or static site" }
+      - { value: server, label: "A server or API only" }
+      - { value: mobile, label: "A mobile app" }
+      - { value: desktop, label: "A desktop app" }
+      - { value: cli, label: "A command-line tool" }
+    recommended: web-app
+  - id: server
+    type: confirm
+    message: Does it have its own server?
+    default: true
+    when: { answer: options.platform, in: [web-app, mobile, desktop] }
+  - id: database
+    type: confirm
+    message: Does it store data in a database?
+    default: true
+    when: { answer: options.platform, in: [web-app, server, mobile, desktop] }
+  - id: languages
+    type: list
+    message: Which languages does the interface speak?
+    default: [English]
+    when: { answer: options.platform, not_equals: server }
+  - id: themes
+    type: select
+    message: Themes
+    options:
+      - { value: both, label: "Light and dark, following the system" }
+      - { value: light, label: "Light only" }
+      - { value: dark, label: "Dark only" }
+    recommended: both
+    when: { answer: options.platform, not_equals: server }
+  - { id: animations, type: confirm, message: "Animations or 3D scenes?", default: false, when: { answer: options.platform, not_equals: server } }
+  - { id: offline, type: confirm, message: "Does it work offline?", default: false, when: { answer: options.platform, not_equals: server } }
+  - { id: login, type: confirm, message: "Do users log in?", default: false }
+outputs:
+  - { template: architecture.md.j2, path: docs/architecture.md }
+gate:
+  question: Are the platform and the options right? Later stages only ask what they allow.

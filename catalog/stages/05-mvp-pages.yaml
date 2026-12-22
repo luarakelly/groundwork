@@ -1,0 +1,51 @@
+id: mvp-pages
+number: 5
+title: MVP and pages
+intro: >-
+  Which stories are the MVP, then each page and modal: its layout, every state, and what each control
+  does. Writing the empty state now saves a redesign later.
+questions:
+  - id: mvp
+    type: multiselect
+    message: Which stories are in the MVP? (space to choose, enter when done)
+    options_from: stories
+  - id: pages
+    type: group
+    message: The pages and modals
+    repeat: true
+    item_label: page or modal
+    fields:
+      - { id: name, type: text, message: "Its name (for example: Areas)" }
+      - { id: slug, type: text, message: "Its file name", default_from: { answer: name, filter: slug }, pattern: "^[a-z][a-z0-9-]*$" }
+      - id: kind
+        type: select
+        message: Is it a page or a modal?
+        options: [{ value: page, label: A page }, { value: modal, label: A modal }]
+        recommended: page
+      - { id: url, type: text, message: "Its URL, and what the URL holds (search, filters, selection)", required: false }
+      - { id: layout, type: list, message: "Layout: what's on it, most important first, one per line" }
+      - { id: loading, type: text, message: "While it loads, the user sees…" }
+      - { id: empty, type: text, message: "When there's nothing yet, the user sees…" }
+      - { id: error, type: text, message: "When something fails, the user sees…" }
+      - { id: normal, type: text, message: "Normally, the user sees…" }
+      - { id: interactions, type: list, message: "What each control does, one per line" }
+      - id: mockup_elements
+        type: group
+        message: Elements from the mockup
+        repeat: true
+        required: false
+        item_label: element
+        fields:
+          - { id: name, type: text, message: "The element" }
+          - id: status
+            type: select
+            message: Built now?
+            options:
+              - { value: now, label: "Built now" }
+              - { value: coming-soon, label: "Shown disabled, with Coming soon: a later feature owns it" }
+            recommended: now
+outputs:
+  - { template: mvp.md.j2, path: docs/mvp.md }
+  - { template: page.md.j2, path: "docs/pages/{{ item.slug }}.md", each: mvp_pages.pages }
+gate:
+  question: Does every page have its layout and all four states?

@@ -1,0 +1,52 @@
+id: idea
+number: 1
+title: Idea
+intro: >-
+  Not to validate the idea, but to define it precisely enough that the next stage can begin: the
+  actions as verbs, the limits, the users.
+questions:
+  - id: name
+    type: text
+    message: What's the project called?
+    max_length: 60
+  - id: slug
+    type: text
+    message: Its short name, for folders and packages
+    help: Lowercase letters, digits and dashes.
+    default_from: { answer: idea.name, filter: slug }
+    pattern: "^[a-z][a-z0-9-]*$"
+  - id: problem
+    type: text
+    message: What problem does it solve, in one sentence?
+  - id: roles
+    type: group
+    message: Who uses it, and in which role?
+    repeat: true
+    item_label: role
+    fields:
+      - { id: role, type: text, message: "The role (for example: Engineer)" }
+      - { id: does, type: text, message: "What they do with it" }
+  - id: actions
+    type: list
+    message: "The core actions, as verbs: \"views, edits and deletes their profile\", not \"the profile\""
+    help: One per line. An empty line finishes the list.
+  - id: wont_do
+    type: list
+    message: What it explicitly won't do
+    help: One per line. An empty line finishes the list.
+  - id: scope_rule
+    type: text
+    message: "The scope rule: one sentence every feature request is checked against"
+    help: "For example: the Lab only views facilities, and areas are the only thing it creates."
+  - id: app
+    type: text
+    message: The app's folder name, under apps/
+    help: Lowercase letters, digits and dashes.
+    default: app
+    pattern: "^[a-z][a-z0-9-]*$"
+outputs:
+  - { template: readme.md.j2, path: README.md, section: true }
+  - { template: idea.md.j2, path: docs/idea.md }
+  - { template: app-readme.md.j2, path: "apps/{{ app }}/docs/README.md" }
+gate:
+  question: Could someone new to the idea explain who benefits and what changes for them?

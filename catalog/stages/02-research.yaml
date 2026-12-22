@@ -1,0 +1,37 @@
+id: research
+number: 2
+title: Research
+intro: >-
+  Bounded: it ends when you have enough to make the architectural decisions, not when you've read
+  everything. groundwork looks up the current version of every tool you name.
+questions:
+  - id: unknowns
+    type: list
+    message: What don't you know yet?
+    help: One per line. An empty line finishes the list.
+  - id: patterns
+    type: list
+    message: Which patterns apply?
+    required: false
+  - id: tools
+    type: list
+    message: Which tools are you considering? Their current versions are looked up.
+    help: "One per line, as a name or with its registry: npm:react, pypi:fastapi, crates:clap, github:owner/repo."
+    required: false
+  - id: tradeoffs
+    type: text
+    message: The trade-offs between them
+    required: false
+  - id: others_tried
+    type: text
+    message: What have others tried, and where did they get stuck?
+    required: false
+  - id: sources
+    type: list
+    message: Your sources (links, books, talks)
+    required: false
+lookup_versions: tools
+outputs:
+  - { template: research.md.j2, path: docs/research.md }
+gate:
+  question: Can you sketch the folder structure?

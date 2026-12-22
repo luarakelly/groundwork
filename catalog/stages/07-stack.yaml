@@ -1,0 +1,21 @@
+id: stack
+number: 7
+title: Stack
+intro: >-
+  Only the stacks that fit your platform and parts are offered. Each choice records its reason, and
+  every version is looked up again now.
+questions:
+  - { id: client, type: select, message: "The client", options_from: "stacks:client", when: { answer: parts.client, equals: true } }
+  - { id: client_reason, type: text, message: "Why this client stack?", when: { answer: parts.client, equals: true } }
+  - { id: server, type: select, message: "The server", options_from: "stacks:server", when: { answer: parts.server, equals: true } }
+  - { id: server_reason, type: text, message: "Why this server stack?", when: { answer: parts.server, equals: true } }
+  - { id: database, type: select, message: "The database", options_from: "stacks:database", when: { answer: parts.database, equals: true } }
+  - { id: database_reason, type: text, message: "Why this database?", when: { answer: parts.database, equals: true } }
+  - { id: host, type: select, message: "Where does it run?", options_from: hosts, required: false }
+  - { id: host_reason, type: text, message: "Why there?", required: false, when: { answer: stack.host, not_equals: "" } }
+lookup_versions: stacks
+outputs:
+  - { template: tech-stack.md.j2, path: docs/tech-stack.md }
+  - { template: adr.md.j2, path: "docs/adr/{{ item.file }}", each: decisions }
+gate:
+  question: Is each choice the one you'd defend, with its reason written down?

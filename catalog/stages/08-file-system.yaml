@@ -1,0 +1,11 @@
+id: file-system
+number: 8
+title: File system
+intro: >-
+  The suggested tree, from the architecture standard and your stacks. It opens in your editor: add,
+  remove and rename lines, then save and close. Only what you keep is created.
+questions: []
+tree: true
+outputs: []
+gate:
+  question: Is this the tree you want? Only these files are created.

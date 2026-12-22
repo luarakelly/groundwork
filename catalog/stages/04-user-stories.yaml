@@ -1,0 +1,31 @@
+id: user-stories
+number: 4
+title: User stories
+intro: >-
+  One story or more per use case, each with acceptance criteria written so each line can become a test,
+  and a priority: M must (the MVP), S should, C could.
+questions:
+  - id: stories
+    type: group
+    message: The user stories
+    repeat: true
+    item_label: story
+    fields:
+      - { id: use_case, type: select, message: "Which use case is it for?", options_from: use_cases }
+      - { id: title, type: text, message: "The story's title" }
+      - { id: as_a, type: text, message: "As a…" }
+      - { id: i_want, type: text, message: "I want…" }
+      - { id: so_that, type: text, message: "so that…" }
+      - { id: criteria, type: list, message: "Its acceptance criteria (Given/When/Then), one per line" }
+      - id: priority
+        type: select
+        message: Its priority
+        options:
+          - { value: M, label: "M: must (the MVP)" }
+          - { value: S, label: "S: should" }
+          - { value: C, label: "C: could" }
+        recommended: M
+outputs:
+  - { template: user-stories.md.j2, path: "apps/{{ app }}/docs/features/{{ item.slug }}/user-stories.md", each: features }
+gate:
+  question: Does every use case have a story, and every story its acceptance criteria?

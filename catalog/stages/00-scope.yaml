@@ -1,0 +1,71 @@
+id: scope
+number: 0
+title: Scope
+intro: >-
+  Before the idea: what kind of project this is and how much process it deserves. Over-engineering a
+  small project costs as much as under-engineering a large one.
+questions:
+  - id: kind
+    type: select
+    message: What kind of project is it?
+    options:
+      - { value: new-product, label: A new product }
+      - { value: prototype, label: A prototype }
+      - { value: internal-tool, label: An internal tool }
+      - { value: replacement, label: A replacement for something that exists }
+      - { value: extension, label: An extension of something that exists }
+    recommended: new-product
+  - id: users
+    type: select
+    message: Who uses it?
+    options:
+      - { value: just-me, label: "Just me" }
+      - { value: a-few, label: "A few people" }
+      - { value: many, label: "Many users, writing at the same time" }
+      - { value: public, label: "The public, with their own data" }
+    recommended: a-few
+  - id: owner
+    type: text
+    message: Who owns it and approves trade-offs?
+    default: me
+  - id: runs
+    type: select
+    message: Where does it run?
+    options:
+      - { value: my-machine, label: "On one machine" }
+      - { value: hosted, label: "Hosted, on the internet" }
+      - { value: both, label: "Both: locally, and hosted later" }
+    recommended: hosted
+  - id: deadline
+    type: text
+    message: Is there a deadline?
+    help: Leave it empty if there isn't one.
+    required: false
+  - id: risks
+    type: multiselect
+    message: What's risky? (space to choose, enter when done)
+    options:
+      - { value: sensitive-data, label: "Sensitive data (personal, financial, health)" }
+      - { value: outside-services, label: "Outside services it depends on" }
+      - { value: irreversible, label: "Decisions that can't be undone later" }
+    required: false
+  - id: rigour
+    type: select
+    message: How rigorous should the documents be?
+    options:
+      - { value: light, label: "Short notes: a low-risk tool" }
+      - { value: standard, label: "Notes, diagrams and decision records" }
+      - { value: strict, label: "All of that, plus a threat analysis: real users or real data" }
+    recommended: standard
+  - id: size
+    type: select
+    message: How big will it be?
+    options:
+      - { value: small, label: "Small: 5k-9k lines, one app; the core layers can share one package" }
+      - { value: medium, label: "Medium: 10k-50k lines, a modular monolith, one package per layer" }
+      - { value: large, label: "Large: 50k+ lines, several apps and pipelines, shared packages" }
+    recommended: small
+outputs:
+  - { template: scope.md.j2, path: docs/scope.md }
+gate:
+  question: Can you say what kind of application this is, how big it is, and who approves trade-offs?
