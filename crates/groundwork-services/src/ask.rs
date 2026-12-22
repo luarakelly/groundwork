@@ -85,6 +85,7 @@ pub fn ask_stage(
 
     let heading = stage.gate.question.clone().unwrap_or_else(|| "Are these answers right?".into());
     loop {
+        let problem = stage_problem(stage, scope);
         let shown: Vec<usize> =
             (0..stage.questions.len()).filter(|&i| scope.holds(&stage.questions[i], None)).collect();
         let rows: Vec<(String, String)> = shown
@@ -94,7 +95,11 @@ pub fn ask_stage(
                 (q.message.clone(), display(q, answers.get(&q.id).unwrap_or(&Value::Null)))
             })
             .collect();
+        if let Some(p) = &problem {
+            prompter.say(&format!("  ✗ {p}. Change that answer before saving."));
+        }
         match prompter.review(&heading, &rows)? {
+            Review::Save if problem.is_some() => {}
             Review::Save => break,
             Review::Stop => return Ok(Asked::Stopped(Value::Object(answers))),
             Review::Change(row) => {
@@ -114,6 +119,17 @@ pub fn ask_stage(
         out.entry(id).or_insert(v);
     }
     Ok(Asked::Saved(Value::Object(out)))
+}
+
+/// What's wrong with a stage's answers taken together, which no single question can see: a use
+/// case that includes or extends a title that doesn't exist, a story for a missing use case.
+fn stage_problem(stage: &Stage, scope: &Scope) -> Option<String> {
+    match stage.id.as_str() {
+        "use-cases" | "user-stories" => {
+            features::derive(&scope.root["use_cases"], &scope.root["user_stories"], &[]).err().map(|e| e.to_string())
+        }
+        _ => None,
+    }
 }
 
 /// One pass through the questions. ← goes back to the question asked before this one in the pass.
@@ -180,6 +196,13 @@ fn choices(q: &Question, scope: &Scope) -> Result<Vec<Choice>> {
         features::derive(&root["use_cases"], &root["user_stories"], &mvp)
     };
     Ok(match from.as_str() {
+        "roles" => root["idea"]["roles"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| r["role"].as_str())
+            .map(|r| Choice { value: r.to_string(), label: r.to_string() })
+            .collect(),
         "use_cases" => pairs(features::use_case_choices(&derived()?)),
         "stories" => pairs(features::story_choices(&derived()?)),
         "hosts" => {
@@ -222,6 +245,18 @@ fn suggestions(q: &Question, scope: &Scope) -> (Vec<Choice>, Vec<String>) {
         }
         let choices = unique.iter().map(|l| Choice { value: l.clone(), label: l.clone() }).collect();
         return (choices, unique);
+    }
+    if source == "use_case_titles" {
+        // The use cases of the feature being asked, so far: nothing starts checked.
+        let titles: Vec<Choice> = scope.root["use_cases"]["use_cases"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|u| u["title"].as_str())
+            .filter(|t| !t.is_empty())
+            .map(|t| Choice { value: t.to_string(), label: t.to_string() })
+            .collect();
+        return (titles, vec![]);
     }
     let Some(list) = scope.catalog.suggestions.get(source) else { return (vec![], vec![]) };
     let text: String = ["scope", "idea", "research", "use_cases"].iter().map(|k| words(&scope.root[*k])).collect();
