@@ -1,0 +1,21 @@
+[package]
+name = "groundwork-services"
+description = "groundwork's use cases: run the stages, build the plan, merge it with your edits, check the foundation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+diffy.workspace = true
+groundwork-contracts.workspace = true
+groundwork-domain.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[lints]
+workspace = true
