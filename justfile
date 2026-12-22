@@ -7,23 +7,23 @@ default:
 
 # Fetch the dependencies
 setup:
-    cargo fetch
+    cargo fetch --locked
 
 # Format, lint, test and build: exactly what CI runs
 check: lint test build
 
 lint:
     cargo fmt --all --check
-    cargo clippy --workspace --all-targets -- -D warnings
+    cargo clippy --locked --workspace --all-targets -- -D warnings
 
 format:
     cargo fmt --all
 
 test:
-    cargo test --workspace
+    cargo test --locked --workspace
 
 build:
-    cargo build --release
+    cargo build --locked --release
 
 # Run groundwork from source: just run init ../my-project
 run *args:
