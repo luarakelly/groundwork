@@ -111,9 +111,9 @@ be set up end to end.
 - Ask where each app is hosted and write that host's config: Railway (`railway.json`) or Render
   (`render.yaml`) for apps with a server, and Cloudflare (`wrangler.jsonc`) or GitHub Pages for
   static apps. Deploys run only after CI passes.
-- For apps with a database: PostgreSQL in `infra/docker/compose.yaml` for local work, a PostgreSQL
-  service container in CI, the host's managed PostgreSQL in production, and the `db-up` and
-  `db-migrate` recipes.
+- For apps with a database, PostgreSQL or SQLite. PostgreSQL: `infra/docker/compose.yaml` for
+  local work, a service container in CI, the host's managed PostgreSQL in production, and `db-up`.
+  SQLite: a file in `data/db/` and a persistent disk in production. Both: the `db-migrate` recipe.
 - Write `docs/ci-cd.md`: what runs where, how to run it locally, and how each app deploys.
 
 **Done when:** `just check` and the workflows (run with act) pass on the empty project, its first

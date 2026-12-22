@@ -40,7 +40,7 @@ When you finish the setup stages, your new project has:
 | **The file structure** | suggested from the standard. You edit it, then it's created for you. |
 | **A working foundation** | linter, formatter, type checks, tests and build all pass on the empty project |
 | **CI/CD** | a `justfile` with one command per task, GitHub Actions workflows that call it and that you can also run on your machine, and Dockerfiles for each app |
-| **Hosting and a database** | deploy config for Railway, Render, Cloudflare or GitHub Pages, and PostgreSQL both on your machine and in production |
+| **Hosting and a database** | deploy config for Railway, Render, Cloudflare or GitHub Pages, and PostgreSQL or SQLite, set up the same way on your machine, in CI and in production |
 | **A feature loop** | pick a story, plan its vertical slice, scaffold it, build it, then the next |
 
 You stop rebuilding your process every time you start something new. You get the same structure,
@@ -97,13 +97,18 @@ groundwork asks where each app runs and writes that host's configuration:
 | **has a server** | [Render](https://render.com) | experiments |
 | **is static** (no server) | [Cloudflare](https://www.cloudflare.com) or [GitHub Pages](https://pages.github.com) | landing pages, docs, sites built ahead of time |
 
-The database is always **PostgreSQL**:
+The database is **PostgreSQL** or **SQLite**, and groundwork asks which, with a recommendation
+from the scope:
 
-- **On your machine:** in Docker, started with `just db-up` and reachable only from your computer.
-  Data is kept in a Docker volume.
-- **In production:** the host's managed PostgreSQL, on Railway or Render.
-- **The same everywhere:** the app reads one `DATABASE_URL`. Migrations are plain SQL files, run
-  with `just db-migrate`, the same way locally, in CI and on deploy.
+- **SQLite** when the app runs on one machine for one user or a few and should need no setup. The
+  database is a file in the git-ignored `data/` folder. Hosting it needs a persistent disk.
+- **PostgreSQL** when the app is hosted, has several users writing at once, or holds real users'
+  data. On your machine it runs in Docker (`just db-up`), reachable only from your computer, with
+  its data in a Docker volume. In production it's the host's managed PostgreSQL, on Railway or Render.
+- **The same either way:** the database is an adapter behind repository ports, so switching later
+  changes one adapter and one line in the composition root. The app reads one `DATABASE_URL`.
+  Migrations are plain, numbered SQL files, run with `just db-migrate`, the same way locally, in CI
+  and on deploy.
 
 Deploys go through CI: the live app is updated only after the checks on `main` pass.
 
@@ -140,7 +145,7 @@ layers.
 | **Server** | Node.js with Express, Python with FastAPI, Rust, Java |
 | **Client** | React, Astro, Vite |
 | **Contracts** | JSON Schema and OpenAPI, generated into each language's types |
-| **Database** | PostgreSQL |
+| **Database** | PostgreSQL, SQLite |
 | **Hosting** | Railway or Render (with a server), Cloudflare or GitHub Pages (static) |
 
 You can combine them, for example a React + Vite client with a FastAPI server, or an Astro site

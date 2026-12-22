@@ -23,7 +23,7 @@ first real file exists.**
 | `packages/<name>/` | code shared by two or more apps or pipelines. Moved here only when a second user exists. | later |
 | `pipelines/<stage>/` | background processing: one folder and one entry point per stage, cached by its input | the app turns uploads or data into something in the background |
 | `infra/docker/` | one Dockerfile per deployable app (`<app>.Dockerfile`), and `compose.yaml` for local services such as PostgreSQL. Never app code. | it's deployable, or it has a database |
-| `data/` (git-ignored) | runtime files: uploads, cache. Its location comes from an environment variable. The database lives in PostgreSQL, not here. | the app stores files |
+| `data/` (git-ignored) | runtime files: uploads, cache. Its location comes from an environment variable. A SQLite database lives here (`data/db/`); PostgreSQL keeps its data in Docker or at the host. | the app stores files |
 | `tests/fixtures/` | small, repeatable test data, plus one script that generates it (fixed seeds, under 1 MB each) | always |
 | `docs/` | `architecture.md`, `filesystem.md`, `tech-stack.md`, `ci-cd.md`, `adr/NNNN-<title>.md` | always |
 | `justfile` | every task as one recipe: the only place commands are written | always |
@@ -58,7 +58,7 @@ through ports.
 | **Ports** | `<app>_contracts/<feature>/ports/` | interfaces. *Inbound:* the use cases the core offers. *Outbound:* what the core needs from outside (storage, clock, IDs, messaging, outside services). | domain |
 | **Services** | `services/<feature>/` | carry out the use cases: implement inbound ports, apply domain rules, call outbound ports | domain, ports |
 | **Driving adapters** | `api/` (`routes`, `controllers`, `middleware`) | turn the outside world into calls: HTTP routes, CLI commands, message consumers | inbound ports, contracts |
-| **Driven adapters** | `adapters/outbound/` (`db/postgres/{connection,migrator,migrations,daos}`, `storage`, `messaging`…) | implement outbound ports with real technology | ports, domain |
+| **Driven adapters** | `adapters/outbound/` (`db/postgres/…` or `db/sqlite/…`, each with `connection`, `migrator`, `migrations/`, `daos/`; `storage`, `messaging`…) | implement outbound ports with real technology | ports, domain |
 | **Background workers** | `background_workers/` | jobs that run outside a request. Only when needed. | services, ports |
 | **Composition root** | `dependencies/` | the only place that knows everything: binds each port to its adapter, reads config | everything |
 
@@ -106,7 +106,7 @@ so the client and the server always agree, whatever their languages. Errors use
 
 Tests live in `tests/`, never next to the source, and mirror the source folders:
 - **Unit tests** use fakes (in-memory implementations of the ports).
-- **Adapters** get integration tests against the real thing: a real PostgreSQL (the Docker one locally, a service container in CI) and real temp folders.
+- **Adapters** get integration tests against the real thing: the real database (SQLite in a temp file; PostgreSQL in Docker locally and as a service container in CI) and real temp folders.
 - **One end-to-end test per slice.**
 - **The acceptance criteria are the tests:** each Given/When/Then line becomes one test, named
   after the story's ID.
@@ -169,14 +169,20 @@ Each stack's catalog entry fills in what the standard recipes run (for example `
 | is static | **Cloudflare** | static sites, with room for a little server logic at the edge later | `wrangler.jsonc` | a workflow step runs `wrangler deploy` after CI passes |
 | is static | **GitHub Pages** | the simplest static hosting, for example docs | a workflow only | a workflow publishes the build after CI passes |
 
-**PostgreSQL is the database for every project that has one:**
+**The database is PostgreSQL or SQLite,** chosen from the scope:
 
-| Where | How |
-|---|---|
-| **Your machine** | `infra/docker/compose.yaml` runs PostgreSQL, published only on `127.0.0.1`, with data in a named volume and a health check. `just db-up` starts it. |
-| **CI** | a PostgreSQL service container, so adapter tests run against the real database |
-| **Production** | the host's managed PostgreSQL (Railway or Render) |
-| **Everywhere** | the app reads one `DATABASE_URL`. Migrations are plain, numbered SQL files in `adapters/outbound/db/postgres/migrations/`, run by `just db-migrate` locally, in CI and on deploy. |
+| | SQLite | PostgreSQL |
+|---|---|---|
+| **Choose it when** | one machine, one user or a few, no setup | hosted, several writers, real users' data |
+| **Your machine** | a file in `data/db/`. Every connection turns on `foreign_keys`, WAL mode and a busy timeout. | `infra/docker/compose.yaml`, published only on `127.0.0.1`, with data in a named volume and a health check. `just db-up` starts it. |
+| **CI** | a temp file per test | a PostgreSQL service container |
+| **Production** | a persistent disk on the host | the host's managed PostgreSQL (Railway or Render) |
+
+The same either way: the database is a driven adapter behind repository ports, so switching
+later changes one adapter folder and one line in `dependencies/`. The app reads one
+`DATABASE_URL`. Migrations are plain, numbered SQL files in `adapters/outbound/db/<db>/migrations/`,
+each applied once in its own transaction and never edited after merge, run by `just db-migrate`
+locally, in CI and on deploy.
 
 Secrets (database passwords, host tokens) live only in a git-ignored `.env`, with a committed
 `.env.example`, and in the host's and GitHub's secret settings. They are never written in a file
