@@ -1,0 +1,16 @@
+id: render
+label: Render
+for: server
+purpose: experiments
+dockerfile: true
+why: >-
+  Render runs the Docker image from infra/docker/. It's the host for experiments: a free plan that sleeps,
+  and a preview site for every pull request.
+config: "`render.yaml`, a Blueprint that builds the same Dockerfile CI builds."
+deploys: after CI passes on `main`
+what: builds the image and deploys it; a preview per pull request
+secrets: []
+checklist:
+  - "Create a Render account and connect it to GitHub."
+  - "In Render: New → Blueprint, and pick this repository. It reads render.yaml."
+  - "On the free plan the disk is temporary: the SQLite database starts fresh after every deploy or sleep. For data that must last, use a paid plan with a disk, or PostgreSQL."

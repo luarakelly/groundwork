@@ -1,0 +1,10 @@
+// Cloudflare: serves the built client as static assets. CI deploys it after the checks pass on main.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "{{ project.slug }}",
+  "compatibility_date": "{{ today }}",
+  "assets": {
+    "directory": "./apps/{{ app }}/dist",
+    "not_found_handling": "single-page-application"
+  }
+}

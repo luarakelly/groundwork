@@ -1,0 +1,16 @@
+id: railway
+label: Railway
+for: server
+purpose: client projects and serious projects
+dockerfile: true
+why: >-
+  Railway runs the Docker image from infra/docker/. It's the host for client projects and serious ones:
+  no sleeping, persistent volumes and managed PostgreSQL.
+config: "`railway.json`, which builds the same Dockerfile CI builds and checks /api/v1/health."
+deploys: after CI passes on `main`
+what: builds the image and deploys it
+secrets: []
+checklist:
+  - "Create a Railway account and a project, then deploy this repository from GitHub."
+  - "In the service's settings, turn on Wait for CI, so main is deployed only after the checks pass."
+  - "Add a volume mounted at /data, so the SQLite database survives deploys."

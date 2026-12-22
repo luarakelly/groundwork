@@ -1,0 +1,17 @@
+# Render Blueprint: deploys {{ app_title }} from infra/docker/{{ app }}.Dockerfile.
+# Set up once in Render: New → Blueprint → pick this repository (docs/ci-cd.md).
+#
+#   main         → the live site, redeployed after CI on that commit passes
+#   pull request → its own preview site, removed when the pull request closes
+
+services:
+  - type: web
+    name: {{ project.slug }}-{{ app }}
+    runtime: docker
+    dockerfilePath: ./infra/docker/{{ app }}.Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /api/v1/health
+    autoDeployTrigger: checksPass
+    previews:
+      generation: automatic

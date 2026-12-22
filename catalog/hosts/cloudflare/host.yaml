@@ -1,0 +1,16 @@
+id: cloudflare
+label: Cloudflare
+for: static
+purpose: static sites, with room for a little logic at the edge later
+dockerfile: false
+why: >-
+  Cloudflare serves the built client as static assets. The deploy job in ci.yml runs wrangler after the checks
+  pass on `main`.
+config: "`wrangler.jsonc`, and a deploy job in `.github/workflows/ci.yml`."
+deploys: after CI passes on `main`
+what: "`wrangler deploy` of the built client"
+secrets: [CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID]
+checklist:
+  - "Create a Cloudflare account."
+  - "Create an API token with the Edit Cloudflare Workers template, and copy your account ID."
+  - "Put both in .env, then run just secrets."

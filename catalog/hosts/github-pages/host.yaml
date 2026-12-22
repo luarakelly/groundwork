@@ -1,0 +1,13 @@
+id: github-pages
+label: GitHub Pages
+for: static
+purpose: the simplest static hosting, for example docs
+dockerfile: false
+why: >-
+  GitHub Pages serves the built client. The deploy job in ci.yml publishes it after the checks pass on `main`.
+config: "a deploy job in `.github/workflows/ci.yml` (Pages needs no config file)."
+deploys: after CI passes on `main`
+what: publishes the built client
+secrets: []
+checklist:
+  - "In the repository's Settings → Pages, set Source to GitHub Actions."
