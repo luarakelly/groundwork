@@ -1,0 +1,29 @@
+[package]
+name = "groundwork-cli"
+description = "groundwork: plan a project in stages, then generate its documents, file tree and foundation."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "groundwork"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+groundwork-adapters.workspace = true
+groundwork-contracts.workspace = true
+groundwork-domain.workspace = true
+groundwork-services.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+predicates.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true
