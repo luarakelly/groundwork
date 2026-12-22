@@ -193,6 +193,31 @@ end. **Done when (all):** every stack above is in the catalog and passes its che
   SQLite: a file in `data/db/` and a persistent disk in production. Both: the `db-migrate` recipe.
 - Write `docs/ci-cd.md`: what runs where, how to run it locally, and how each app deploys.
 
+From the series' server, database and CI/CD parts, every foundation also gets:
+
+- **Contracts first,** for a client and a server: `contracts/<feature>/` with JSON Schemas for the
+  bodies and one OpenAPI `paths.yaml` per feature, listed by one `openapi.yaml`, and a `just
+  contracts` recipe that generates the types for each side into a git-ignored `generated/` folder
+  (for Twinora's stack: openapi-typescript and datamodel-code-generator).
+- **Errors as part of the contract:** a shared `problem.schema.json` (`application/problem+json`,
+  RFC 9457) with a machine-readable `code`, and the list of codes in the contracts README.
+- **Configuration and secrets:** one `config` module that reads the environment, a git-ignored
+  `.env`, a committed `.env.example` with every variable and no values, and `just secrets`, which
+  runs `gh secret set --env-file .env`. A secret is never printed.
+- **The database:** `migrations/0001_init.sql`, a small migration runner, seed data, and a
+  repository adapter that turns database errors into domain errors.
+- **The dependency rule, checked by a tool:** import-linter for Python, the crate graph in Rust, so
+  a layer that imports the wrong way fails `just check`.
+- **The client's layers:** `pages/`, `features/`, `shared/` (with `shared/api`, the only place that
+  calls the network) and `styles/` (with `tokens.css`, the only place colours are defined). React
+  clients use intrinsic-ui.
+- **Releases from tags:** `just release X.Y.Z` checks everything is committed, then tags and
+  pushes. The release workflow refuses a tag that doesn't match the project's version.
+- **Pinned actions:** every GitHub Action is pinned to an exact version, looked up with the
+  registry port (M2) before it's written.
+- **The git side:** it offers to protect `main` (changes only through pull requests, with the
+  checks passing), with `gh`, and only after you confirm.
+
 - The Foundation gate is checked, not asked: groundwork runs `just check`, and reads the first
   push's pipeline with `gh run watch`.
 

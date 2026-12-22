@@ -38,7 +38,7 @@ When you finish the setup stages, your new project has:
 | **Page and modal mockups** | one Markdown file per page or modal, describing the layout, states and interactions |
 | **Decisions on record** | the tech stack with the reasons, and one decision record (ADR) per real decision |
 | **The file structure** | suggested from the standard. You edit it, then it's created for you. |
-| **A working foundation** | linter, formatter, type checks, tests and build all pass on the empty project |
+| **A working foundation** | linter, formatter, type checks, tests and build all pass on the empty project. Contracts with generated types, errors in one shape, configuration and secrets set up, migrations, and the dependency rule checked by a tool |
 | **CI/CD** | a `justfile` with one command per task, GitHub Actions workflows that call it and that you can also run on your machine, and Dockerfiles for each app |
 | **Hosting and a database** | deploy config for Railway, Render, Cloudflare or GitHub Pages, and PostgreSQL or SQLite, set up the same way on your machine, in CI and in production |
 | **A feature loop** | pick a story, plan its vertical slice, scaffold it, build it, then the next |
