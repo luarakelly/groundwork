@@ -63,9 +63,32 @@ Each stage asks its questions, writes its files and then stops so you can review
 come back to any stage later. Your answers are kept in
 `groundwork.yaml` in the project, so you can stop and continue another day.
 
+While you answer:
+
+- **← and →** move back and forward between questions, and **↑ and ↓** between a question's
+  options, so a wrong "y" is one key away from being fixed.
+- **?** on any question says why it's asked, with an example.
+- **Answers are checked as you type:** a date has to be a date (2027-02-28), a short answer stays
+  short, and the core actions have to start with a verb.
+- **Lists** offer suggestions to tick, and a field for your own. Leave the field empty when there
+  are no more.
+- **Each stage ends with a review** of its answers. Pick one to change it before saving. If you stop
+  at a review, the answers so far are kept as a draft.
+- **Suggestions come from your earlier answers.** Research suggests what to find out and which
+  patterns fit, each with how well it matches, and links each question to video and article
+  searches. The actions are pre-filled from the roles. The database, platform, server and host
+  start on what the scope suggests.
+- **The documents you choose in the scope** (notes, diagrams, decision records, threat models) leave
+  out the questions only the others need.
+
+On a folder that already has files, `groundwork init` treats it as an existing project. It lists the
+technologies it finds and the stages that are missing. You then choose to add the missing stages,
+skip them, or add, edit or remove a feature. A new feature gets its own complexity, size, parts and
+tools. Removing a feature deletes only the documents you haven't changed.
+
 | Stage | It asks you | It writes |
 |---|---|---|
-| **0 · Scope** | new product, prototype, tool or extension? Size (small, medium, large)? Who uses it? Where does it run? How much rigour? | `docs/scope.md` |
+| **0 · Scope** | how complex (a single landing page up to many pages) and how big; frontend, backend or full stack; a few yes/no questions that recommend SQLite, PostgreSQL or both; who uses it (visitors, signed-in users, admins); where it's published; a deadline, as a date; which documents you want (notes, diagrams, decision records, threat models) | `docs/scope.md` |
 | **1 · Idea** | the problem, the users and their roles, the core actions as verbs, what it explicitly won't do, and the scope rule: the one sentence every feature request is checked against | `README.md`, `docs/idea.md`, and for each app `apps/<app>/docs/README.md` (scope rule, out of scope, feature index, build order, definition of done) |
 | **2 · Research** | what you don't know yet, which patterns apply, the trade-offs between the tools you're considering, what others tried and where they got stuck, and your sources. It looks up the current version of every tool you name. | `docs/research.md` |
 | **3 · Use cases** | each feature and its one-letter prefix, then each use case, one at a time: actor, goal, precondition, main flow, alternatives | `docs/features/<feature>/use-cases.md` with a diagram, numbered UC-A1, UC-A2… |
@@ -229,9 +252,9 @@ it, edit it or delete it.
 ## Planned commands
 
 ```sh
-groundwork init                    # start a new project: stage 0 onwards
+groundwork init [dir]              # start a new project: stage 0 onwards; on an existing one, add what's missing
 groundwork init --answers <file>   # the same, with the answers read from a file
-groundwork stage <name>            # run or re-run one stage (scope, idea, research, ...)
+groundwork stage <name> [dir]      # change one stage, your answers filled in (scope, idea, research, ...)
 groundwork versions <tool>...      # the current version of each tool, from its registry
 groundwork structure               # suggest the file tree and open it for editing
 groundwork apply                   # create the folders and files from the edited tree
@@ -240,7 +263,7 @@ groundwork feature new             # the feature loop: pick a story, plan and sc
 groundwork learn structure <name>  # save a project's structure to your catalog
 groundwork learn stack <name>      # teach it a new language or framework from a real project
 groundwork catalog outdated        # list the catalog's pinned versions that are behind
-groundwork status                  # where you are: stages done, open decisions, next step
+groundwork status [dir]            # where you are: stages done, open decisions, next step
 groundwork doctor                  # check git, gh, just, Docker and act are installed
 ```
 

@@ -17,7 +17,7 @@ flowchart LR
 | Part | State | How it was checked |
 |---|---|---|
 | The catalog: stages 0–9, document templates, the foundation, the FastAPI, SQLite and React + Vite + TypeScript stacks, four hosts | written | A Python model of the engine rendered the catalog from [Twinora's answers](../fixtures/answers/twinora.yaml). `just setup` and `just check` passed on four generated projects: client + server + database, client only, server only, and a static site on GitHub Pages. The Docker image of the first one built, and its server answered `/api/v1/health` and served the page. |
-| The Rust program: five crates, `init`, `stage`, `apply`, `status`, `doctor`, `versions`, `catalog outdated` | builds | `just check` passes on Windows and on Linux and Windows in CI: `cargo fmt`, `clippy -D warnings`, 37 unit tests and 4 end-to-end tests of `init`. The Docker job builds the release binary and runs `init` on Twinora's answers. |
+| The Rust program: five crates, `init`, `stage`, `apply`, `status`, `doctor`, `versions`, `catalog outdated` | builds | `just check` passes on Windows and on Linux and Windows in CI: `cargo fmt`, `clippy -D warnings`, 57 unit tests, 4 end-to-end tests of `init` and 2 tests of the suggestions against the real catalog. The Docker job builds the release binary and runs `init` on Twinora's answers. |
 | A green pipeline for a generated project | done | `groundwork init` ran every stage from [Twinora's answers](../fixtures/answers/twinora.yaml) and its foundation gate end to end: `just setup`, `just check`, the commit, a new private GitHub repository, the push, and a green first pipeline (lint, typecheck, test, build, and the Docker image). |
 | Releases with cargo-dist, JSON Schemas, act | not yet | |
 
@@ -32,6 +32,7 @@ catalog files.
 - [x] Use cases and user stories for groundwork itself, one folder per feature:
   [docs/features](features/README.md). Each feature's other three documents come with its slices.
 - [ ] Decision records: Rust, the catalog format, the template engine
+- [ ] A PostgreSQL stack in the catalog: the scope can recommend PostgreSQL, but stage 7 only offers SQLite until it's there
 
 **The MVP:** milestones M1 to M4, plus Twinora's stack (a React + Vite + TypeScript client, a
 FastAPI server, SQLite) through M5 and M6. It's done when `groundwork init` takes a new
