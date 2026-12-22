@@ -1,0 +1,18 @@
+{% if parts.server %}// The only place that talks to the network. Everything else uses the AppApi interface, so a test can
+// pass a stand-in when the real server can't be used. The types are generated from the contracts.
+import type { components } from "@contracts/api";
+
+export type HealthResponse = components["schemas"]["HealthResponse"];
+
+export interface AppApi {
+  getHealth(): Promise<HealthResponse>;
+}
+
+export const httpApi: AppApi = {
+  async getHealth() {
+    const response = await fetch("/api/v1/health");
+    if (!response.ok) throw new Error(`The health check answered ${response.status}`);
+    return (await response.json()) as HealthResponse;
+  },
+};
+{% endif %}

@@ -1,0 +1,19 @@
+import { Section, Stack, Text } from "@luarakelly/intrinsic-ui";
+{% if parts.server %}
+import { HealthStatus } from "@/features/health";
+{% endif %}
+
+// A page composes features and holds no business logic.
+export function HomePage() {
+  return (
+    <Section>
+      <Stack gap="4">
+        <h1>{{ app_title }}</h1>
+        <Text>{{ project.problem | default("Built with groundwork.") }}</Text>
+{% if parts.server %}
+        <HealthStatus />
+{% endif %}
+      </Stack>
+    </Section>
+  );
+}

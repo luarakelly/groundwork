@@ -1,0 +1,20 @@
+{% if parts.server %}import { Tag, Text } from "@luarakelly/intrinsic-ui";
+import type { AppApi } from "@/shared/api/client";
+import { useHealth } from "../../hooks/use-health";
+
+// S0, the walking skeleton: the client reaches the server through every layer. Each state is built.
+export function HealthStatus({ api }: { api?: AppApi }) {
+  const state = useHealth(api);
+
+  if (state.kind === "loading") return <Text role="status">Checking the server…</Text>;
+  if (state.kind === "error") return <Text role="alert">The server can't be reached.</Text>;
+  return (
+    <Text role="status">
+      Server: <Tag>{state.health.status}</Tag>
+{% if stacks.database %}
+      {" "}Database: <Tag>{state.health.database}</Tag>
+{% endif %}
+    </Text>
+  );
+}
+{% endif %}

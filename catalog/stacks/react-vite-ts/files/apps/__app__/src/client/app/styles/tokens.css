@@ -1,0 +1,18 @@
+/* The only place colours are defined. Mockups are for layout only: the app keeps these. */
+:root {
+  --color-background: #fcfbf8;
+  --color-foreground: #2b2721;
+  --color-muted: #5f584c;
+  --color-accent: #2f5d4c;
+  --color-border: #ddd6c8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-background: #0a0d0b;
+    --color-foreground: #d7dce0;
+    --color-muted: #9aa1a9;
+    --color-accent: #10b981;
+    --color-border: #1e2226;
+  }
+}

@@ -1,0 +1,41 @@
+# The React client stack, taken from Twinora Lab (apps/lab/src/client) and this journal's UI library.
+id: react-vite-ts
+part: client
+label: React + Vite + TypeScript
+reference: Twinora Lab
+fits: [web-app, landing-page]
+tools:
+  - { name: react, registry: npm, version: "19.3.1" }
+  - { name: react-dom, registry: npm, version: "19.3.1" }
+  - { name: react-router, registry: npm, version: "8.5.5" }
+  - { name: vite, registry: npm, version: "8.4.5" }
+  - { name: "@vitejs/plugin-react", registry: npm, version: "6.4.0" }
+  # Held at 5.x: TypeScript 7 (the native compiler) has no JavaScript API, and openapi-typescript needs it (peer ^5).
+  - { name: typescript, registry: npm, version: "5.9.3", hold: "^5" }
+  - { name: vitest, registry: npm, version: "5.1.2" }
+  - { name: jsdom, registry: npm, version: "31.3.0" }
+  - { name: "@testing-library/react", registry: npm, version: "16.3.3" }
+  - { name: "@testing-library/jest-dom", registry: npm, version: "8.0.0" }
+  - { name: "@types/react", registry: npm, version: "19.3.4" }
+  - { name: "@types/react-dom", registry: npm, version: "19.3.0" }
+  - { name: "@types/node", registry: npm, version: "26.6.12" }
+  - { name: openapi-typescript, registry: npm, version: "7.13.0" }
+  - { name: concurrently, registry: npm, version: "10.1.0" }
+  - { name: pnpm, registry: npm, version: "12.30.1" }
+  - { name: intrinsic-ui, registry: "github:luarakelly/intrinsic-ui", version: "0.4.0" }
+# What each standard recipe runs for this stack. A command can be { run, when: client | server | database }.
+recipes:
+  setup:
+    - pnpm install
+  contracts:
+    # Only with a server: the contracts are the server's API.
+    - run: pnpm --dir apps/{{ app }} exec openapi-typescript {{ app_py }}_contracts/openapi.yaml --output {{ app_py }}_contracts/generated/api.d.ts
+      when: server
+  typecheck:
+    - pnpm --dir apps/{{ app }} exec tsc -p tsconfig.json
+  test:
+    - pnpm --dir apps/{{ app }} exec vitest run
+  build:
+    - pnpm --dir apps/{{ app }} exec vite build
+  dev-client:
+    - pnpm --dir apps/{{ app }} exec vite

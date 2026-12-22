@@ -1,0 +1,41 @@
+/// <reference types="vitest/config" />
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+export default defineConfig({
+  root: path.join(here, "src/client"),
+  // BASE_PATH: where the site is served from, for example /<repo>/ on GitHub Pages (default: /)
+  base: process.env["BASE_PATH"] ?? "/",
+  plugins: [react()],
+  resolve: {
+    alias: {
+{% if parts.server %}
+      "@contracts": path.join(here, "{{ app_py }}_contracts/generated"),
+{% endif %}
+      "@": path.join(here, "src/client/app"),
+    },
+  },
+{% if parts.server %}
+  server: {
+    port: 5173,
+    strictPort: true,
+    // The browser only talks to Vite; /api is forwarded to the server (just dev runs both).
+    proxy: { "/api": "http://127.0.0.1:8000" },
+  },
+{% endif %}
+  build: {
+    outDir: path.join(here, "dist"),
+    emptyOutDir: true,
+  },
+  test: {
+    root: here,
+    // tests/client/ mirrors src/client/app/
+    include: ["tests/client/**/*.test.{ts,tsx}"],
+    environment: "jsdom",
+    setupFiles: ["tests/client/setup.ts"],
+  },
+});

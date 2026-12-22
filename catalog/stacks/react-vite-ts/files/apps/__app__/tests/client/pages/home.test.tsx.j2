@@ -1,0 +1,30 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+{% if parts.server %}
+import { HealthStatus } from "@/features/health";
+import type { AppApi } from "@/shared/api/client";
+{% endif %}
+import { HomePage } from "@/pages/home";
+
+describe("the home page", () => {
+  it("shows the app's name", () => {
+    render(<HomePage />);
+    expect(screen.getByRole("heading", { name: "{{ app_title }}" })).toBeInTheDocument();
+  });
+});
+{% if parts.server %}
+
+describe("S0: the walking skeleton", () => {
+  const api = (health: Promise<never> | ReturnType<AppApi["getHealth"]>): AppApi => ({ getHealth: () => health });
+
+  it("shows the server's status once it answers", async () => {
+    render(<HealthStatus api={api(Promise.resolve({ status: "ok"{% if stacks.database %}, database: "ok"{% endif %} }))} />);
+    expect(await screen.findByText(/^Server:/)).toHaveTextContent("Server: ok");
+  });
+
+  it("says so when the server can't be reached", async () => {
+    render(<HealthStatus api={api(Promise.reject(new Error("offline")))} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("The server can't be reached.");
+  });
+});
+{% endif %}

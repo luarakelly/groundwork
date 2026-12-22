@@ -1,0 +1,30 @@
+{
+  "name": "@{{ project.slug }}/{{ app }}",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "dependencies": {
+    "@luarakelly/intrinsic-ui": "https://github.com/luarakelly/intrinsic-ui/releases/download/v{{ v['intrinsic-ui'] }}/luarakelly-intrinsic-ui-{{ v['intrinsic-ui'] }}.tgz",
+    "react": "^{{ v['react'] }}",
+    "react-dom": "^{{ v['react-dom'] }}",
+    "react-router": "^{{ v['react-router'] }}"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^{{ v['@testing-library/jest-dom'] }}",
+    "@testing-library/react": "^{{ v['@testing-library/react'] }}",
+    "@types/node": "^{{ v['@types/node'] }}",
+    "@types/react": "^{{ v['@types/react'] }}",
+    "@types/react-dom": "^{{ v['@types/react-dom'] }}",
+    "@vitejs/plugin-react": "^{{ v['@vitejs/plugin-react'] }}",
+{% if parts.server %}
+    "concurrently": "^{{ v['concurrently'] }}",
+{% endif %}
+    "jsdom": "^{{ v['jsdom'] }}",
+{% if parts.server %}
+    "openapi-typescript": "{{ v['openapi-typescript'] }}",
+{% endif %}
+    "typescript": "~{{ v['typescript'] }}",
+    "vite": "^{{ v['vite'] }}",
+    "vitest": "^{{ v['vitest'] }}"
+  }
+}

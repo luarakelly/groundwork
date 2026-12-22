@@ -1,0 +1,11 @@
+/* Global styles: the page itself. Components get their structure from intrinsic-ui. */
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+}
+
+a {
+  color: var(--color-accent);
+}

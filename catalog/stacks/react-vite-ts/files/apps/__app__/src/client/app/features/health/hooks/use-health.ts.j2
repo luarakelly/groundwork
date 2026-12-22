@@ -1,0 +1,25 @@
+{% if parts.server %}import { useEffect, useState } from "react";
+import { type AppApi, type HealthResponse, httpApi } from "@/shared/api/client";
+
+export type HealthState =
+  | { kind: "loading" }
+  | { kind: "ok"; health: HealthResponse }
+  | { kind: "error"; message: string };
+
+export function useHealth(api: AppApi = httpApi): HealthState {
+  const [state, setState] = useState<HealthState>({ kind: "loading" });
+
+  useEffect(() => {
+    let active = true;
+    api
+      .getHealth()
+      .then((health) => active && setState({ kind: "ok", health }))
+      .catch((error: unknown) => active && setState({ kind: "error", message: String(error) }));
+    return () => {
+      active = false;
+    };
+  }, [api]);
+
+  return state;
+}
+{% endif %}
