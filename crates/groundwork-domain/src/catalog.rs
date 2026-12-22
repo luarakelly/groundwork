@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::stage::{Choice, Stage};
+use crate::suggest::Suggestion;
 
 /// A pinned tool. `catalog outdated` compares `version` with the registry.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -72,6 +73,8 @@ pub struct Catalog {
     /// Hosts stay loosely typed: their templates read whatever fields they need.
     pub hosts: BTreeMap<String, Value>,
     pub foundation: Foundation,
+    /// `catalog/suggest/<name>.yaml`: what `suggest: <name>` offers.
+    pub suggestions: BTreeMap<String, Vec<Suggestion>>,
 }
 
 impl Catalog {
@@ -144,6 +147,7 @@ mod tests {
             ]),
             hosts: BTreeMap::new(),
             foundation: Foundation { recipe_order: vec![], tools: vec![] },
+            suggestions: BTreeMap::new(),
         };
         assert_eq!(catalog.stacks_for("server", "web-app", &[]).len(), 1);
         assert!(catalog.stacks_for("server", "cli", &[]).is_empty());

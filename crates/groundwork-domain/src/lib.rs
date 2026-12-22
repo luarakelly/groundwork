@@ -7,6 +7,7 @@ pub mod error;
 pub mod features;
 pub mod labels;
 pub mod stage;
+pub mod suggest;
 pub mod text;
 pub mod tree;
 

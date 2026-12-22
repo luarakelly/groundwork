@@ -6,6 +6,7 @@ use anyhow::{Context, Result, anyhow};
 use groundwork_contracts::{CatalogStore, Yaml};
 use groundwork_domain::catalog::{Catalog, Foundation, Stack};
 use groundwork_domain::stage::Stage;
+use groundwork_domain::suggest::Suggestion;
 use serde_json::Value;
 
 fn load<T: serde::de::DeserializeOwned>(store: &dyn CatalogStore, yaml: &dyn Yaml, path: &str) -> Result<T> {
@@ -52,5 +53,17 @@ pub fn load_catalog(store: &dyn CatalogStore, yaml: &dyn Yaml) -> Result<Catalog
         hosts.insert(id, host);
     }
     let foundation: Foundation = load(store, yaml, "foundation/foundation.yaml")?;
-    Ok(Catalog { stages, stacks, hosts, foundation })
+
+    #[derive(serde::Deserialize)]
+    struct SuggestFile {
+        suggestions: Vec<Suggestion>,
+    }
+    let mut suggestions = BTreeMap::new();
+    for path in store.list("suggest/") {
+        if let Some(name) = path.strip_prefix("suggest/").and_then(|p| p.strip_suffix(".yaml")) {
+            let file: SuggestFile = load(store, yaml, &path)?;
+            suggestions.insert(name.to_string(), file.suggestions);
+        }
+    }
+    Ok(Catalog { stages, stacks, hosts, foundation, suggestions })
 }
