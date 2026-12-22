@@ -80,6 +80,8 @@ A question engine driven by YAML files, not code.
   them.
 - Answers are saved in `groundwork.yaml` after each stage. `groundwork status` shows where you are.
 - Stages run in order, and you can re-run any of them.
+- Each stage ends with its gate question, and the next stage won't start until you answer yes.
+  The gates groundwork can check itself (Foundation, and each slice) are checked in M6 and M7.
 - The first stages: **0 · Scope**, **1 · Idea** and **2 · Research**.
 - Research asks what you don't know yet, which patterns apply, the trade-offs between the tools
   you're considering, what others tried, and your sources, and writes `docs/research.md`.
@@ -179,6 +181,9 @@ end. **Done when (all):** every stack above is in the catalog and passes its che
   local work, a service container in CI, the host's managed PostgreSQL in production, and `db-up`.
   SQLite: a file in `data/db/` and a persistent disk in production. Both: the `db-migrate` recipe.
 - Write `docs/ci-cd.md`: what runs where, how to run it locally, and how each app deploys.
+
+- The Foundation gate is checked, not asked: groundwork runs `just check`, and reads the first
+  push's pipeline with `gh run watch`.
 
 **Done when:** `just check` and the workflows (run with act) pass on the empty project, and its
 first push runs a green pipeline. Once you've done the host's checklist, the empty app goes live on

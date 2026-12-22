@@ -57,8 +57,8 @@ flowchart LR
   S10 --> S11["11 · Reflection"]
 ```
 
-Each stage asks its questions, writes its files and then stops so you can review them. You move on
-when you're happy, and you can come back to any stage later. Your answers are kept in
+Each stage asks its questions, writes its files and then stops so you can review them. You can
+come back to any stage later. Your answers are kept in
 `groundwork.yaml` in the project, so you can stop and continue another day.
 
 | Stage | It asks you | It writes |
@@ -75,6 +75,20 @@ when you're happy, and you can come back to any stage later. Your answers are ke
 | **9 · Foundation and CI/CD** | what runs on each push, which apps get a Docker image, where each app is hosted | config files, `justfile`, `.github/workflows/*.yml`, `infra/docker/`, the host's config (`railway.json`, `render.yaml` or `wrangler.jsonc`), `docs/ci-cd.md` |
 | **10 · Feature loop** | which story is next, then the slice: contract, data, domain, service, adapters, client, tests | `docs/features/<feature>/vertical-slices.md`, the slice's folders, optionally a GitHub issue |
 | **11 · Reflection** | what the plan got right, where the estimate broke, what to change next time | `docs/reflection.md`, and a suggestion to update your catalog |
+
+### Gates: you move on when the stage is resolved
+
+Each stage ends with a **gate**, a question you must be able to answer before the next one starts.
+The gates groundwork can check, it checks itself. The rest it asks you.
+
+| After | The gate | Checked by |
+|---|---|---|
+| 0 · Scope | can you say what kind of application this is, how big it is, and who approves trade-offs? | you |
+| 1 · Idea | could someone new to the idea explain who benefits and what changes for them? | you |
+| 2 · Research | can you sketch the folder structure? | you |
+| 3 to 8 | could someone build the first slice without asking you a structural question? | you |
+| 9 · Foundation | does `just check` pass, and did the first push run a green pipeline? | groundwork: it runs `just check` and reads the run with `gh` |
+| 10 · Each slice | does every acceptance criterion of the slice's stories have a passing test? | groundwork: each criterion must have a test named after it, and the tests must pass |
 
 ### Research: the part a script can do
 
