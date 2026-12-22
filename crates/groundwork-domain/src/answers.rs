@@ -47,11 +47,8 @@ fn fill(q: &Question, value: &mut Value) {
 
 /// Checks a given answer against its question: the type, the options, the pattern, the length.
 pub fn validate(stage: &Stage, q: &Question, value: &Value) -> Result<(), DomainError> {
-    let fail = |problem: String| DomainError::InvalidAnswer {
-        stage: stage_key(&stage.id),
-        question: q.id.clone(),
-        problem,
-    };
+    let fail =
+        |problem: String| DomainError::InvalidAnswer { stage: stage_key(&stage.id), question: q.id.clone(), problem };
     match (q.kind, value) {
         (_, Value::Null) if !q.required => Ok(()),
         (QuestionKind::Text | QuestionKind::Number, Value::String(s)) => {
@@ -162,7 +159,9 @@ mod tests {
 
     #[test]
     fn completion_fills_unasked_questions() {
-        let s = stage(json!([{"id": "name", "type": "text", "message": "?"}, {"id": "roles", "type": "list", "message": "?"}]));
+        let s = stage(
+            json!([{"id": "name", "type": "text", "message": "?"}, {"id": "roles", "type": "list", "message": "?"}]),
+        );
         let done = complete(&s, Some(&json!({"name": "Twinora"})));
         assert_eq!(done, json!({"name": "Twinora", "roles": []}));
     }

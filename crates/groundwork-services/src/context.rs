@@ -7,18 +7,32 @@
 use std::collections::BTreeMap;
 
 use anyhow::Result;
+use groundwork_contracts::Templates;
 use groundwork_domain::answers::{Answers, complete, lookup};
 use groundwork_domain::catalog::{Catalog, Stack};
 use groundwork_domain::labels::Labels;
 use groundwork_domain::text::{article, slug, title};
 use groundwork_domain::{PARTS, features, stage_key};
-use groundwork_contracts::Templates;
 use serde_json::{Map, Value, json};
 
 /// The standard recipe names, plus the two halves of `dev`.
 const RECIPES: [&str; 16] = [
-    "setup", "dev", "contracts", "lint", "format", "typecheck", "test", "build", "db-up", "db-migrate",
-    "docker-build", "docker-run", "secrets", "release", "dev-client", "dev-server",
+    "setup",
+    "dev",
+    "contracts",
+    "lint",
+    "format",
+    "typecheck",
+    "test",
+    "build",
+    "db-up",
+    "db-migrate",
+    "docker-build",
+    "docker-run",
+    "secrets",
+    "release",
+    "dev-client",
+    "dev-server",
 ];
 
 fn s<'a>(v: &'a Value, path: &str) -> &'a str {
@@ -27,11 +41,7 @@ fn s<'a>(v: &'a Value, path: &str) -> &'a str {
 
 /// Each stage's answers under its key, every question present.
 pub fn answers_by_key(catalog: &Catalog, answers: &Answers) -> Map<String, Value> {
-    catalog
-        .stages
-        .iter()
-        .map(|st| (stage_key(&st.id), complete(st, answers.get(&st.id))))
-        .collect()
+    catalog.stages.iter().map(|st| (stage_key(&st.id), complete(st, answers.get(&st.id)))).collect()
 }
 
 /// Which parts the project has, from the Options answers.
@@ -54,7 +64,13 @@ pub fn chosen_stacks<'a>(catalog: &'a Catalog, stacks: &Map<String, Value>) -> V
         .collect()
 }
 
-pub fn build(catalog: &Catalog, answers: &Answers, today: &str, templates: &dyn Templates, labels: &Labels) -> Result<Value> {
+pub fn build(
+    catalog: &Catalog,
+    answers: &Answers,
+    today: &str,
+    templates: &dyn Templates,
+    labels: &Labels,
+) -> Result<Value> {
     let by_key = answers_by_key(catalog, answers);
     let root = Value::Object(by_key.clone());
     let idea = &root["idea"];
@@ -68,11 +84,8 @@ pub fn build(catalog: &Catalog, answers: &Answers, today: &str, templates: &dyn 
     }
     let chosen = chosen_stacks(catalog, &stacks);
     let host_id = s(&root, "stack.host");
-    let host = catalog
-        .hosts
-        .get(host_id)
-        .cloned()
-        .unwrap_or_else(|| json!({"id": "", "secrets": [], "dockerfile": false}));
+    let host =
+        catalog.hosts.get(host_id).cloned().unwrap_or_else(|| json!({"id": "", "secrets": [], "dockerfile": false}));
 
     let mut v = Map::new();
     for t in catalog.foundation.tools.iter().chain(chosen.iter().flat_map(|st| st.tools.iter())) {
@@ -102,7 +115,10 @@ pub fn build(catalog: &Catalog, answers: &Answers, today: &str, templates: &dyn 
     ctx.insert("app_title".into(), json!(format!("{name} {}", title(app)).trim().to_string()));
     ctx.insert("parts".into(), json!(parts));
     ctx.insert("stacks".into(), Value::Object(stacks));
-    ctx.insert("dockerfile".into(), json!(has("server") && host.get("dockerfile").and_then(Value::as_bool).unwrap_or(false)));
+    ctx.insert(
+        "dockerfile".into(),
+        json!(has("server") && host.get("dockerfile").and_then(Value::as_bool).unwrap_or(false)),
+    );
     ctx.insert("host".into(), host);
     ctx.insert("v".into(), Value::Object(v));
     ctx.insert("today".into(), json!(today));
@@ -129,7 +145,13 @@ pub fn build(catalog: &Catalog, answers: &Answers, today: &str, templates: &dyn 
 }
 
 /// One decision record per chosen stack and host, numbered in that order.
-fn decisions(catalog: &Catalog, root: &Value, stacks: &Map<String, Value>, host_id: &str, labels: &Labels) -> Vec<Value> {
+fn decisions(
+    catalog: &Catalog,
+    root: &Value,
+    stacks: &Map<String, Value>,
+    host_id: &str,
+    labels: &Labels,
+) -> Vec<Value> {
     let platform = labels.label(&root["options"]["platform"], "options.platform").to_lowercase();
     let name = s(root, "idea.name");
     let mut out = Vec::new();

@@ -51,7 +51,9 @@ pub fn ask_stage(prompter: &mut dyn Prompter, stage: &Stage, scope: &mut Scope) 
 fn choices(q: &Question, scope: &Scope) -> Result<Vec<Choice>> {
     let Some(from) = &q.options_from else { return Ok(q.options.clone()) };
     let root = &scope.root;
-    let pairs = |list: Vec<(String, String)>| -> Vec<Choice> { list.into_iter().map(|(value, label)| Choice { value, label }).collect() };
+    let pairs = |list: Vec<(String, String)>| -> Vec<Choice> {
+        list.into_iter().map(|(value, label)| Choice { value, label }).collect()
+    };
     let derived = || {
         let mvp: Vec<String> = vec![];
         features::derive(&root["use_cases"], &root["user_stories"], &mvp)
@@ -96,7 +98,13 @@ fn default_text(q: &Question, scope: &Scope, group_item: Option<&Map<String, Val
     }
 }
 
-fn ask(prompter: &mut dyn Prompter, stage: &Stage, q: &Question, scope: &mut Scope, group_item: Option<&Map<String, Value>>) -> Result<Value> {
+fn ask(
+    prompter: &mut dyn Prompter,
+    stage: &Stage,
+    q: &Question,
+    scope: &mut Scope,
+    group_item: Option<&Map<String, Value>>,
+) -> Result<Value> {
     loop {
         let value = match q.kind {
             QuestionKind::Select => {

@@ -45,7 +45,10 @@ impl Labels {
 fn collect(prefix: &str, questions: &[Question], map: &mut BTreeMap<String, BTreeMap<String, String>>) {
     for q in questions {
         if !q.options.is_empty() {
-            map.insert(format!("{prefix}.{}", q.id), q.options.iter().map(|o| (o.value.clone(), o.label.clone())).collect());
+            map.insert(
+                format!("{prefix}.{}", q.id),
+                q.options.iter().map(|o| (o.value.clone(), o.label.clone())).collect(),
+            );
         }
         collect(prefix, &q.fields, map);
     }
@@ -63,7 +66,10 @@ mod tests {
             BTreeMap::from([("irreversible".to_string(), "Decisions that can't be undone".to_string())]),
         )]));
         assert_eq!(labels.label(&json!("irreversible"), "scope.risks"), "Decisions that can't be undone");
-        assert_eq!(labels.label(&json!(["irreversible", "other"]), "scope.risks"), "Decisions that can't be undone, other");
+        assert_eq!(
+            labels.label(&json!(["irreversible", "other"]), "scope.risks"),
+            "Decisions that can't be undone, other"
+        );
         assert_eq!(labels.label(&json!("x"), "nowhere"), "x");
     }
 }

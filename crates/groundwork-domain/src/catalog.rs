@@ -127,8 +127,14 @@ mod tests {
     #[test]
     fn stacks_are_offered_only_where_they_fit() {
         let stack = |id: &str, part: &str, requires: &[&str]| Stack {
-            id: id.into(), part: part.into(), label: id.into(), reference: None, fits: vec!["web-app".into()],
-            requires: requires.iter().map(|r| r.to_string()).collect(), tools: vec![], recipes: BTreeMap::new(),
+            id: id.into(),
+            part: part.into(),
+            label: id.into(),
+            reference: None,
+            fits: vec!["web-app".into()],
+            requires: requires.iter().map(|r| r.to_string()).collect(),
+            tools: vec![],
+            recipes: BTreeMap::new(),
         };
         let catalog = Catalog {
             stages: vec![],

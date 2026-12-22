@@ -183,7 +183,8 @@ mod tests {
 
     #[test]
     fn conditions_compare_answers() {
-        let c = Condition { answer: "options.platform".into(), any_of: Some(vec![json!("web-app")]), ..Default::default() };
+        let c =
+            Condition { answer: "options.platform".into(), any_of: Some(vec![json!("web-app")]), ..Default::default() };
         assert!(c.holds_for(&json!("web-app")));
         assert!(!c.holds_for(&json!("server")));
 
@@ -199,9 +200,23 @@ mod tests {
     #[test]
     fn unasked_questions_have_empty_values() {
         let q = |kind, repeat| Question {
-            id: "q".into(), kind, message: String::new(), help: None, options: vec![], options_from: None,
-            recommended: None, default: None, default_from: None, required: true, max_length: None, pattern: None,
-            repeat, item_label: None, fields: vec![], when: None, unique: false,
+            id: "q".into(),
+            kind,
+            message: String::new(),
+            help: None,
+            options: vec![],
+            options_from: None,
+            recommended: None,
+            default: None,
+            default_from: None,
+            required: true,
+            max_length: None,
+            pattern: None,
+            repeat,
+            item_label: None,
+            fields: vec![],
+            when: None,
+            unique: false,
         };
         assert_eq!(q(QuestionKind::Text, false).empty_value(), json!(""));
         assert_eq!(q(QuestionKind::Confirm, false).empty_value(), Value::Null);

@@ -12,7 +12,12 @@ pub trait Prompter {
     fn select(&mut self, q: &Question, choices: &[Choice], default: Option<usize>) -> Result<String>;
     fn multiselect(&mut self, q: &Question, choices: &[Choice], defaults: &[usize]) -> Result<Vec<String>>;
     /// `validate` returns the problem with an input, or `None` when it's fine.
-    fn text(&mut self, q: &Question, default: Option<&str>, validate: &dyn Fn(&str) -> Option<String>) -> Result<String>;
+    fn text(
+        &mut self,
+        q: &Question,
+        default: Option<&str>,
+        validate: &dyn Fn(&str) -> Option<String>,
+    ) -> Result<String>;
     fn confirm(&mut self, message: &str, default: bool) -> Result<bool>;
     /// One line per item; an empty line finishes.
     fn list(&mut self, q: &Question, defaults: &[String]) -> Result<Vec<String>>;

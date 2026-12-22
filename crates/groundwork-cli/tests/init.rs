@@ -94,7 +94,12 @@ fn init_writes_the_documents_and_the_tree() {
 fn running_it_again_changes_nothing() {
     let tmp = tempfile::tempdir().unwrap();
     init(tmp.path());
-    groundwork(tmp.path()).arg("apply").assert().success().stdout(contains("unchanged")).stdout(contains("created").not());
+    groundwork(tmp.path())
+        .arg("apply")
+        .assert()
+        .success()
+        .stdout(contains("unchanged"))
+        .stdout(contains("created").not());
 }
 
 #[test]

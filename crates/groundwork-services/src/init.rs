@@ -147,7 +147,15 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
 }
 
 /// Research's tools and the Stack stage's pins get their current versions, once.
-fn look_up_versions(ports: &Ports, prompter: &mut dyn Prompter, catalog: &Catalog, stage: &Stage, answer: &mut Value, offline: bool, today: &str) {
+fn look_up_versions(
+    ports: &Ports,
+    prompter: &mut dyn Prompter,
+    catalog: &Catalog,
+    stage: &Stage,
+    answer: &mut Value,
+    offline: bool,
+    today: &str,
+) {
     match stage.lookup_versions.as_deref() {
         Some("tools") if answer.get("versions").is_none() => {
             let specs: Vec<String> = answer["tools"]
@@ -180,9 +188,12 @@ pub fn restage(ports: &Ports, prompter: &mut dyn Prompter, stage_id: &str, offli
     let catalog = load_catalog(ports.catalog, ports.yaml)?;
     let labels = Labels::from_catalog(&catalog);
     let mut state = load_state(ports)?.ok_or_else(|| anyhow!("no groundwork.yaml here: run groundwork init"))?;
-    let stage = catalog
-        .stage(stage_id)
-        .ok_or_else(|| anyhow!("no stage {stage_id}: the stages are {}", catalog.stages.iter().map(|s| s.id.as_str()).collect::<Vec<_>>().join(", ")))?;
+    let stage = catalog.stage(stage_id).ok_or_else(|| {
+        anyhow!(
+            "no stage {stage_id}: the stages are {}",
+            catalog.stages.iter().map(|s| s.id.as_str()).collect::<Vec<_>>().join(", ")
+        )
+    })?;
     let today = ports.clock.today();
     let mut answer = if stage.tree {
         edit_tree(ports, prompter, &catalog, &state, &labels, &today)?
@@ -210,7 +221,13 @@ pub fn apply_all(ports: &Ports) -> Result<Report> {
 }
 
 /// Plans every file from the answers so far and writes it, merging with your edits.
-pub fn write(ports: &Ports, catalog: &Catalog, state: &mut ProjectState, labels: &Labels, today: &str) -> Result<Report> {
+pub fn write(
+    ports: &Ports,
+    catalog: &Catalog,
+    state: &mut ProjectState,
+    labels: &Labels,
+    today: &str,
+) -> Result<Report> {
     let ctx = context::build(catalog, &state.answers, today, ports.templates, labels)?;
     let plan = build_plan(ports, catalog, &state.answers, &ctx, labels, true)?;
     let report = apply(ports, &plan, state)?;
@@ -219,7 +236,14 @@ pub fn write(ports: &Ports, catalog: &Catalog, state: &mut ProjectState, labels:
 }
 
 /// Stage 8: the suggested tree in your editor; what you remove isn't created, what you add is.
-fn edit_tree(ports: &Ports, prompter: &mut dyn Prompter, catalog: &Catalog, state: &ProjectState, labels: &Labels, today: &str) -> Result<Value> {
+fn edit_tree(
+    ports: &Ports,
+    prompter: &mut dyn Prompter,
+    catalog: &Catalog,
+    state: &ProjectState,
+    labels: &Labels,
+    today: &str,
+) -> Result<Value> {
     let ctx = context::build(catalog, &state.answers, today, ports.templates, labels)?;
     let plan = build_plan(ports, catalog, &state.answers, &ctx, labels, false)?;
     let suggested = suggested_paths(&plan);
@@ -266,7 +290,11 @@ fn foundation_gate(ports: &Ports, prompter: &mut dyn Prompter, state: &ProjectSt
         if !prompter.confirm(&format!("Create the private repository {repo} on GitHub and push main to it?"), true)? {
             return Ok(false);
         }
-        if !cmd.run(dir, "gh", &["repo", "create", &repo, "--private", "--source", ".", "--remote", "origin", "--push"])? {
+        if !cmd.run(
+            dir,
+            "gh",
+            &["repo", "create", &repo, "--private", "--source", ".", "--remote", "origin", "--push"],
+        )? {
             bail!("gh repo create failed");
         }
     } else {
@@ -289,7 +317,20 @@ fn foundation_gate(ports: &Ports, prompter: &mut dyn Prompter, state: &ProjectSt
         let id = cmd.capture(
             dir,
             "gh",
-            &["run", "list", "--repo", &repo, "--commit", &head, "--limit", "1", "--json", "databaseId", "--jq", ".[0].databaseId"],
+            &[
+                "run",
+                "list",
+                "--repo",
+                &repo,
+                "--commit",
+                &head,
+                "--limit",
+                "1",
+                "--json",
+                "databaseId",
+                "--jq",
+                ".[0].databaseId",
+            ],
         );
         if let Some(id) = id.map(|s| s.trim().to_string()).filter(|s| !s.is_empty() && s != "null") {
             run_id = Some(id);
@@ -297,7 +338,8 @@ fn foundation_gate(ports: &Ports, prompter: &mut dyn Prompter, state: &ProjectSt
         }
         sleep(Duration::from_secs(3));
     }
-    let run_id = run_id.ok_or_else(|| anyhow!("no pipeline started for {head} on {repo}: is .github/workflows/ci.yml pushed?"))?;
+    let run_id = run_id
+        .ok_or_else(|| anyhow!("no pipeline started for {head} on {repo}: is .github/workflows/ci.yml pushed?"))?;
     let green = cmd.run(dir, "gh", &["run", "watch", &run_id, "--repo", &repo, "--exit-status"])?;
     if !green {
         prompter.say(&format!("The pipeline failed: gh run view {run_id} --repo {repo} --log-failed"));
@@ -311,15 +353,27 @@ fn foundation_gate(ports: &Ports, prompter: &mut dyn Prompter, state: &ProjectSt
             dir,
             "gh",
             &[
-                "api", "--method", "PUT", &path,
-                "-F", "required_status_checks[strict]=true",
-                "-f", "required_status_checks[contexts][]=Lint, typecheck, test, build",
-                "-F", "enforce_admins=false",
-                "-F", "required_pull_request_reviews[required_approving_review_count]=0",
-                "-F", "restrictions=null",
+                "api",
+                "--method",
+                "PUT",
+                &path,
+                "-F",
+                "required_status_checks[strict]=true",
+                "-f",
+                "required_status_checks[contexts][]=Lint, typecheck, test, build",
+                "-F",
+                "enforce_admins=false",
+                "-F",
+                "required_pull_request_reviews[required_approving_review_count]=0",
+                "-F",
+                "restrictions=null",
             ],
         )?;
-        prompter.say(if ok { "main is protected." } else { "Protecting main failed: it needs admin rights on the repository." });
+        prompter.say(if ok {
+            "main is protected."
+        } else {
+            "Protecting main failed: it needs admin rights on the repository."
+        });
     }
     Ok(true)
 }

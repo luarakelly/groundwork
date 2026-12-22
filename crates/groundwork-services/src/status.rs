@@ -2,10 +2,10 @@
 
 use anyhow::{Result, anyhow};
 
+use crate::Ports;
 use crate::catalog::load_catalog;
 use crate::init::load_state;
 use crate::merge::hash;
-use crate::Ports;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StageLine {

@@ -54,7 +54,8 @@ impl CatalogStore for LayeredCatalog {
     }
 
     fn list(&self, prefix: &str) -> Vec<String> {
-        let mut out: BTreeSet<String> = BuiltIn::iter().filter(|p| p.starts_with(prefix)).map(|p| p.into_owned()).collect();
+        let mut out: BTreeSet<String> =
+            BuiltIn::iter().filter(|p| p.starts_with(prefix)).map(|p| p.into_owned()).collect();
         if let Some(dir) = &self.overlay {
             let mut mine = BTreeSet::new();
             walk(dir, &dir.join(prefix), &mut mine);
@@ -66,7 +67,9 @@ impl CatalogStore for LayeredCatalog {
     fn describe(&self) -> String {
         match &self.overlay {
             Some(dir) => format!("built in, with your folder {} over it", dir.display()),
-            None => "built in (make <config dir>/groundwork/catalog, or set GROUNDWORK_CATALOG, to add your own)".into(),
+            None => {
+                "built in (make <config dir>/groundwork/catalog, or set GROUNDWORK_CATALOG, to add your own)".into()
+            }
         }
     }
 }

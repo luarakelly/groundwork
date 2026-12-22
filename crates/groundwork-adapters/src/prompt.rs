@@ -46,7 +46,12 @@ impl Prompter for Terminal {
         Ok(prompt.prompt().map_err(cancelled)?.into_iter().map(|s| s.0.value).collect())
     }
 
-    fn text(&mut self, q: &Question, default: Option<&str>, validate: &dyn Fn(&str) -> Option<String>) -> Result<String> {
+    fn text(
+        &mut self,
+        q: &Question,
+        default: Option<&str>,
+        validate: &dyn Fn(&str) -> Option<String>,
+    ) -> Result<String> {
         // inquire's validators must be 'static and Clone, so the check runs here, asking again on a problem.
         loop {
             let mut prompt = Text::new(&q.message);

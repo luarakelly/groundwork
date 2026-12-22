@@ -24,7 +24,8 @@ impl Http {
     }
 
     fn json(&self, url: &str) -> Result<Value> {
-        let mut response = self.agent.get(url).header("Accept", "application/json").call().map_err(|e| anyhow!("{e}"))?;
+        let mut response =
+            self.agent.get(url).header("Accept", "application/json").call().map_err(|e| anyhow!("{e}"))?;
         let status = response.status();
         if status.as_u16() == 404 {
             bail!("not found");
@@ -59,9 +60,13 @@ impl Registry for Http {
         match registry {
             "npm" => field(&self.json(&format!("https://registry.npmjs.org/{}/latest", npm_name(name)))?, &["version"]),
             "pypi" => field(&self.json(&format!("https://pypi.org/pypi/{name}/json"))?, &["info", "version"]),
-            "crates" => field(&self.json(&format!("https://crates.io/api/v1/crates/{name}"))?, &["crate", "max_stable_version"]),
+            "crates" => {
+                field(&self.json(&format!("https://crates.io/api/v1/crates/{name}"))?, &["crate", "max_stable_version"])
+            }
             other => match other.strip_prefix("github:") {
-                Some(repo) => field(&self.json(&format!("https://api.github.com/repos/{repo}/releases/latest"))?, &["tag_name"]),
+                Some(repo) => {
+                    field(&self.json(&format!("https://api.github.com/repos/{repo}/releases/latest"))?, &["tag_name"])
+                }
                 None => bail!("unknown registry {other}"),
             },
         }

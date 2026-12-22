@@ -73,7 +73,8 @@ pub struct Outdated {
 
 /// Every pin in the catalog compared with its registry. Lookups that fail are returned apart.
 pub fn outdated(registry: &dyn Registry, catalog: &Catalog) -> (Vec<Outdated>, Vec<String>) {
-    let mut entries: Vec<(String, &Tool)> = catalog.foundation.tools.iter().map(|t| ("foundation".to_string(), t)).collect();
+    let mut entries: Vec<(String, &Tool)> =
+        catalog.foundation.tools.iter().map(|t| ("foundation".to_string(), t)).collect();
     for (id, stack) in &catalog.stacks {
         entries.extend(stack.tools.iter().map(|t| (format!("stacks/{id}"), t)));
     }

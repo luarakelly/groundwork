@@ -33,7 +33,14 @@ pub fn suggested_paths(plan: &Plan) -> Vec<String> {
     plan.keys().cloned().collect()
 }
 
-pub fn build(ports: &Ports, catalog: &Catalog, answers: &Answers, ctx: &Value, labels: &Labels, with_tree_edit: bool) -> Result<Plan> {
+pub fn build(
+    ports: &Ports,
+    catalog: &Catalog,
+    answers: &Answers,
+    ctx: &Value,
+    labels: &Labels,
+    with_tree_edit: bool,
+) -> Result<Plan> {
     let mut plan = Plan::new();
     let render = |name: &str, source: &str, local: &Value| ports.templates.render(name, source, local, labels);
 
@@ -79,7 +86,8 @@ pub fn build(ports: &Ports, catalog: &Catalog, answers: &Answers, ctx: &Value, l
     for root in &roots {
         for file in ports.catalog.list(root) {
             let Some(rel) = file.strip_prefix(root.as_str()) else { continue };
-            let source = ports.catalog.read(&file).ok_or_else(|| anyhow!("the catalog lists {file} but can't read it"))?;
+            let source =
+                ports.catalog.read(&file).ok_or_else(|| anyhow!("the catalog lists {file} but can't read it"))?;
             let mut target = rel.replace("__app_py__", app_py).replace("__app__", app);
             let text = if let Some(stripped) = target.strip_suffix(".j2") {
                 target = stripped.to_string();
@@ -108,7 +116,10 @@ pub fn build(ports: &Ports, catalog: &Catalog, answers: &Answers, ctx: &Value, l
         }
     }
 
-    let fs_source = ports.catalog.read("docs/filesystem.md.j2").ok_or_else(|| anyhow!("the catalog has no docs/filesystem.md.j2"))?;
+    let fs_source = ports
+        .catalog
+        .read("docs/filesystem.md.j2")
+        .ok_or_else(|| anyhow!("the catalog has no docs/filesystem.md.j2"))?;
     let mut paths = suggested_paths(&plan);
     paths.extend(["docs/filesystem.md".to_string(), groundwork_contracts::state::STATE_FILE.to_string()]);
     paths.sort();

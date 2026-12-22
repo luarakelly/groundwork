@@ -20,7 +20,11 @@ use groundwork_services::init::{InitOptions, apply_all, init, restage};
 use groundwork_services::{Ports, catalog::load_catalog, doctor, status, versions};
 
 #[derive(Parser)]
-#[command(name = "groundwork", version, about = "Plan a project in stages, then generate its documents, file tree and foundation.")]
+#[command(
+    name = "groundwork",
+    version,
+    about = "Plan a project in stages, then generate its documents, file tree and foundation."
+)]
 struct Cli {
     /// Your catalog folder, over the built-in one (default: GROUNDWORK_CATALOG, then <config dir>/groundwork/catalog).
     #[arg(long, global = true)]
@@ -142,7 +146,10 @@ fn run(cli: Cli) -> Result<ExitCode> {
             if outcome.finished {
                 println!("\nDone: every stage passed. Next: the feature loop, one slice at a time.");
             } else {
-                println!("\nStopped after {}. Run groundwork init again to continue.", if outcome.reached.is_empty() { "no stage" } else { &outcome.reached });
+                println!(
+                    "\nStopped after {}. Run groundwork init again to continue.",
+                    if outcome.reached.is_empty() { "no stage" } else { &outcome.reached }
+                );
             }
             Ok(if outcome.finished { ExitCode::SUCCESS } else { ExitCode::from(2) })
         }

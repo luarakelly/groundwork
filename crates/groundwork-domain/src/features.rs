@@ -67,18 +67,21 @@ pub fn derive(use_cases: &Value, stories: &Value, mvp: &[String]) -> Result<Vec<
             ucs.push(uc);
         }
 
-        let nodes: Vec<(String, String, String)> =
-            ucs.iter().map(|u| (text(u, "title").to_string(), text(u, "node").to_string(), text(u, "id").to_string())).collect();
+        let nodes: Vec<(String, String, String)> = ucs
+            .iter()
+            .map(|u| (text(u, "title").to_string(), text(u, "node").to_string(), text(u, "id").to_string()))
+            .collect();
         for uc in &mut ucs {
             for (relation, key) in [("includes", "include_nodes"), ("extends", "extend_nodes")] {
                 let mut resolved = Vec::new();
                 for title in texts(uc, relation) {
-                    let node = nodes.iter().find(|(t, _, _)| *t == title).ok_or_else(|| DomainError::UnknownUseCase {
-                        use_case: text(uc, "id").to_string(),
-                        relation: relation.to_string(),
-                        title: title.clone(),
-                        feature: name.to_string(),
-                    })?;
+                    let node =
+                        nodes.iter().find(|(t, _, _)| *t == title).ok_or_else(|| DomainError::UnknownUseCase {
+                            use_case: text(uc, "id").to_string(),
+                            relation: relation.to_string(),
+                            title: title.clone(),
+                            feature: name.to_string(),
+                        })?;
                     resolved.push(json!(node.1));
                 }
                 uc.as_object_mut().expect("object").insert(key.into(), Value::Array(resolved));
@@ -99,10 +102,11 @@ pub fn derive(use_cases: &Value, stories: &Value, mvp: &[String]) -> Result<Vec<
         let uc_id = text(s, "use_case");
         let feature = features
             .iter_mut()
-            .find(|f| {
-                f["use_cases"].as_array().is_some_and(|ucs| ucs.iter().any(|u| text(u, "id") == uc_id))
-            })
-            .ok_or_else(|| DomainError::StoryWithoutUseCase { story: text(s, "title").into(), use_case: uc_id.into() })?;
+            .find(|f| f["use_cases"].as_array().is_some_and(|ucs| ucs.iter().any(|u| text(u, "id") == uc_id)))
+            .ok_or_else(|| DomainError::StoryWithoutUseCase {
+                story: text(s, "title").into(),
+                use_case: uc_id.into(),
+            })?;
         let prefix = text(feature, "prefix").to_string();
         let list = feature["stories"].as_array_mut().expect("stories is a list");
         let id = format!("US-{prefix}{}", list.len() + 1);
@@ -134,7 +138,9 @@ pub fn story_choices(features: &[Value]) -> Vec<(String, String)> {
     features
         .iter()
         .flat_map(|f| f["stories"].as_array().cloned().unwrap_or_default())
-        .map(|s| (text(&s, "id").to_string(), format!("{} {} ({})", text(&s, "id"), text(&s, "title"), text(&s, "priority"))))
+        .map(|s| {
+            (text(&s, "id").to_string(), format!("{} {} ({})", text(&s, "id"), text(&s, "title"), text(&s, "priority")))
+        })
         .collect()
 }
 

@@ -19,7 +19,13 @@ impl Commands for Processes {
     }
 
     fn capture(&self, dir: &Path, program: &str, args: &[&str]) -> Option<String> {
-        let out = Command::new(program).args(args).current_dir(dir).stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
+        let out = Command::new(program)
+            .args(args)
+            .current_dir(dir)
+            .stdin(Stdio::null())
+            .stderr(Stdio::null())
+            .output()
+            .ok()?;
         out.status.success().then(|| String::from_utf8_lossy(&out.stdout).into_owned())
     }
 }
