@@ -1,0 +1,51 @@
+# groundwork: one crate per layer of the architecture standard (docs/architecture-standard.md).
+# Dependencies point inward: cli → adapters, services → contracts → domain.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+license-file = "LICENSE"
+repository = "https://github.com/luarakelly/groundwork"
+# View-only licence: the crates aren't published.
+publish = false
+
+# Versions checked on crates.io on 2026-12-22.
+[workspace.dependencies]
+groundwork-domain = { path = "crates/groundwork-domain" }
+groundwork-contracts = { path = "crates/groundwork-contracts" }
+groundwork-services = { path = "crates/groundwork-services" }
+groundwork-adapters = { path = "crates/groundwork-adapters" }
+
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+diffy = "0.5.2"
+etcetera = "0.11.0"
+inquire = "0.9.5"
+minijinja = { version = "3.1.0", features = ["serde"] }
+regex-lite = "0.1.9"
+rust-embed = { version = "8.14.0", features = ["interpolate-folder-path"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde-saphyr = "3.1.0"
+serde_json = "1.0.157"
+sha2 = "0.11.3"
+thiserror = "2.0.21"
+# native-tls instead of the default rustls: no C compiler needed to build on Windows.
+ureq = { version = "3.6.0", default-features = false, features = ["native-tls", "json", "gzip"] }
+
+assert_cmd = "2.2.2"
+predicates = "3.1.4"
+tempfile = "3.27.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+strip = true
