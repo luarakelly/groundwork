@@ -121,7 +121,7 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
         if !already_passed {
             let passed = match stage.gate.check.as_deref() {
                 Some("foundation") if options.skip_gate => true,
-                Some("foundation") => foundation_gate(ports, prompter, &state)?,
+                Some("foundation") => foundation_gate(ports, prompter, &state, &stage.id)?,
                 _ => true,
             };
             let agreed = passed
@@ -261,7 +261,7 @@ fn edit_tree(
 
 /// Stage 9's gate: `just setup` and `just check` pass, the foundation is committed, and, with a
 /// repository named, the first pipeline on GitHub is green.
-fn foundation_gate(ports: &Ports, prompter: &mut dyn Prompter, state: &ProjectState) -> Result<bool> {
+fn foundation_gate(ports: &Ports, prompter: &mut dyn Prompter, state: &ProjectState, stage: &str) -> Result<bool> {
     let dir = ports.workspace.root();
     let cmd = ports.commands;
     if !ports.workspace.exists(".git") && !cmd.run(dir, "git", &["init", "--initial-branch=main"])? {
@@ -274,6 +274,10 @@ fn foundation_gate(ports: &Ports, prompter: &mut dyn Prompter, state: &ProjectSt
             return Ok(false);
         }
     }
+    // The commit records this stage as reached, so the tree is clean after a green pipeline. If the
+    // push or the pipeline fails, init saves the earlier stage again and git status shows it.
+    let reached = ProjectState { stage: stage.to_string(), ..state.clone() };
+    save_state(ports, &reached)?;
     if cmd.capture(dir, "git", &["status", "--porcelain"]).is_some_and(|s| !s.trim().is_empty()) {
         cmd.run(dir, "git", &["add", "--all"])?;
         if !cmd.run(dir, "git", &["commit", "--message", "chore: the foundation, from groundwork"])? {
