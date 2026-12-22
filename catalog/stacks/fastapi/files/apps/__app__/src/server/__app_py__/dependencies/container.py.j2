@@ -3,10 +3,16 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-{% if stacks.database == "sqlite" %}
-from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect
+{% if databases | length > 1 %}
+from {{ app_py }}.adapters.outbound.db.database import open_database
+{% elif "sqlite" in databases %}
+from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect, path_from_url
 from {{ app_py }}.adapters.outbound.db.sqlite.migrator import apply_migrations
 from {{ app_py }}.adapters.outbound.db.sqlite.probe import SqliteDatabaseProbe
+{% elif "postgres" in databases %}
+from {{ app_py }}.adapters.outbound.db.postgres.connection import connect
+from {{ app_py }}.adapters.outbound.db.postgres.migrator import apply_migrations
+from {{ app_py }}.adapters.outbound.db.postgres.probe import PostgresDatabaseProbe
 {% endif %}
 from {{ app_py }}.api.health import health_router
 from {{ app_py }}.config import Config, load_config
@@ -16,11 +22,20 @@ from {{ app_py }}.services.health import HealthService
 def build_app(config: Config | None = None) -> FastAPI:
     config = config or load_config()
     app = FastAPI(title="{{ app_title }}")
-{% if stacks.database == "sqlite" %}
+{% if databases | length > 1 %}
 
-    with connect(config.database_path) as connection:
+    app.include_router(health_router(HealthService(open_database(config.database_url))))
+{% elif "sqlite" in databases %}
+
+    database_path = path_from_url(config.database_url)
+    with connect(database_path) as connection:
         apply_migrations(connection)
-    app.include_router(health_router(HealthService(SqliteDatabaseProbe(config.database_path))))
+    app.include_router(health_router(HealthService(SqliteDatabaseProbe(database_path))))
+{% elif "postgres" in databases %}
+
+    with connect(config.database_url) as connection:
+        apply_migrations(connection)
+    app.include_router(health_router(HealthService(PostgresDatabaseProbe(config.database_url))))
 {% else %}
     app.include_router(health_router(HealthService()))
 {% endif %}

@@ -8,7 +8,7 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
-from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect
+from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect, path_from_url
 from {{ app_py }}.config import load_config
 
 MIGRATIONS_DIR = Path(__file__).parent / "migrations"
@@ -37,7 +37,7 @@ def apply_migrations(connection: sqlite3.Connection, directory: Path = MIGRATION
 
 def main() -> None:
     config = load_config()
-    with connect(config.database_path) as connection:
+    with connect(path_from_url(config.database_url)) as connection:
         applied = apply_migrations(connection)
     print(f"Applied: {', '.join(applied)}" if applied else "The database is up to date.")
 

@@ -3,34 +3,29 @@
 import os
 from dataclasses import dataclass
 from pathlib import Path
-{% if stacks.database == "sqlite" %}
+{% if databases and "sqlite" not in databases %}
 
-SQLITE_PREFIX = "sqlite:///"
+# The PostgreSQL `just db-up` starts on your machine; the host sets DATABASE_URL in production.
+LOCAL_DATABASE_URL = "postgresql://{{ app_py }}:{{ app_py }}@localhost:5432/{{ app_py }}"
 {% endif %}
 
 
 @dataclass(frozen=True)
 class Config:
-{% if stacks.database == "sqlite" %}
-    database_path: Path
+{% if databases %}
+    # sqlite:///… or postgresql://…, whichever adapters the project has: .env.example lists them.
+    database_url: str
 {% endif %}
     client_dist: Path | None
-{% if stacks.database == "sqlite" %}
-
-
-def database_path_from_url(url: str) -> Path:
-    """`sqlite:///data/db/app.db` is relative to where the server runs; `sqlite:////data/db/app.db` isn't."""
-    if not url.startswith(SQLITE_PREFIX):
-        raise ValueError(f"DATABASE_URL must start with {SQLITE_PREFIX}")
-    return Path(url.removeprefix(SQLITE_PREFIX))
-{% endif %}
 
 
 def load_config() -> Config:
     client_dist = os.environ.get("CLIENT_DIST")
     return Config(
-{% if stacks.database == "sqlite" %}
-        database_path=database_path_from_url(os.environ.get("DATABASE_URL", "sqlite:///data/db/{{ app }}.db")),
+{% if "sqlite" in databases %}
+        database_url=os.environ.get("DATABASE_URL", "sqlite:///data/db/{{ app }}.db"),
+{% elif databases %}
+        database_url=os.environ.get("DATABASE_URL", LOCAL_DATABASE_URL),
 {% endif %}
         client_dist=Path(client_dist) if client_dist else None,
     )

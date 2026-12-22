@@ -3,6 +3,15 @@
 import sqlite3
 from pathlib import Path
 
+SQLITE_PREFIX = "sqlite:///"
+
+
+def path_from_url(url: str) -> Path:
+    """`sqlite:///data/db/app.db` is relative to where the server runs; `sqlite:////data/db/app.db` isn't."""
+    if not url.startswith(SQLITE_PREFIX):
+        raise ValueError(f"DATABASE_URL must start with {SQLITE_PREFIX}")
+    return Path(url.removeprefix(SQLITE_PREFIX))
+
 
 def connect(path: Path) -> sqlite3.Connection:
     path.parent.mkdir(parents=True, exist_ok=True)
