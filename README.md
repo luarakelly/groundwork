@@ -136,16 +136,20 @@ The full standard (folders, layers, rules and the mapping for each stack) is in
 
 ## Languages and frameworks
 
-The first catalog covers these. Each one is a set of templates and a mapping onto the standard
-layers.
+The catalog grows one stack at a time. Each one is a set of templates and a mapping onto the
+standard layers, and each must pass its own checks before it's offered.
 
-| Part of the project | Available |
+**The first stack is Twinora's:** a React + Vite + TypeScript client, a FastAPI server and
+PostgreSQL. Twinora is the project the standard came from, so its setup is the reference the
+templates are taken from. The others follow it, in this order:
+
+| Order | Stacks |
 |---|---|
-| **Languages** | JavaScript, TypeScript, Python, Rust, Java |
-| **Server** | Node.js with Express, Python with FastAPI, Rust, Java |
-| **Client** | React, Astro, Vite |
-| **Contracts** | JSON Schema and OpenAPI, generated into each language's types |
-| **Database** | PostgreSQL, SQLite |
+| **First (the MVP)** | TypeScript with React + Vite, Python with FastAPI, PostgreSQL |
+| **Then** | Node.js with Express, Astro, SQLite |
+| **Then** | JavaScript and Vite without a framework, as variants of the TypeScript and React templates |
+| **Last** | Rust and Java servers |
+| **Always** | contracts as JSON Schema and OpenAPI, generated into each language's types |
 | **Hosting** | Railway or Render (with a server), Cloudflare or GitHub Pages (static) |
 
 You can combine them, for example a React + Vite client with a FastAPI server, or an Astro site

@@ -18,7 +18,12 @@ flowchart LR
 - [ ] Use cases and user stories for groundwork itself, written with its own five feature documents
 - [ ] Decision records: Rust, the catalog format, the template engine
 
-**Done when:** the plan is reviewed, and the MVP is agreed (milestones M1 to M4 plus one stack).
+**The MVP:** milestones M1 to M4, plus Twinora's stack (a React + Vite + TypeScript client, a
+FastAPI server, PostgreSQL) through M5 and M6. It's done when `groundwork init` takes a new
+project from nothing to a repository with its documents and file tree, `just check` passing and a
+green pipeline on GitHub.
+
+**Done when:** the plan is reviewed, and the MVP is agreed.
 
 ## M1 · Foundation
 
@@ -87,17 +92,22 @@ commands (install, build, test, lint, format).
 
 | Order | Stacks |
 |---|---|
-| First | TypeScript, Node.js + Express, React + Vite |
-| Then | Python + FastAPI, Astro, JavaScript, Vite without a framework |
-| Then | Rust, Java |
+| First (the MVP) | Twinora's: TypeScript with React + Vite, Python with FastAPI, PostgreSQL |
+| Then | Node.js + Express, Astro, SQLite |
+| Then | JavaScript and Vite without a framework, as variants of the TypeScript and React templates |
+| Last | Rust, Java |
+
+The first stack's templates are taken from Twinora, the project the standard came from. A stack
+joins the catalog only once its generated project passes `just check` (see "Keeping the catalog
+working" below).
 
 - Stage **6 · Stack** offers only the stacks that fit your platform and parts (client, server,
   contracts).
 - Each choice writes `docs/tech-stack.md` and a decision record.
 - Contracts: JSON Schema and OpenAPI, generated into each chosen language.
 
-**Done when:** all eleven are in the catalog, and a React + Vite client with a FastAPI server can
-be set up end to end.
+**Done when (MVP):** a React + Vite client with a FastAPI server and PostgreSQL can be set up end
+to end. **Done when (all):** every stack above is in the catalog and passes its checks.
 
 ## M6 · Foundation and CI/CD
 
