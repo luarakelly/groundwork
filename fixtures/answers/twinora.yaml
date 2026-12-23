@@ -3,14 +3,21 @@
 groundwork: 1
 answers:
   scope:
-    kind: new-product
-    users: a-few
+    complexity: basic
+    size: small
+    kind: fullstack
+    db_keeps: true
+    db_concurrent: false
+    db_scale: false
+    db_local: true
+    database: sqlite
+    users: [visitors]
     owner: me
-    runs: both
+    publish: [render]
+    has_deadline: false
     deadline: ""
     risks: [outside-services]
-    rigour: standard
-    size: small
+    rigour: [notes, diagrams, decisions]
   idea:
     name: Twinora
     slug: twinora

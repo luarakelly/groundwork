@@ -2,7 +2,8 @@
 
 use serde_json::{Map, Value};
 
-use crate::stage::{Question, QuestionKind, Stage};
+use crate::stage::{Format, Question, QuestionKind, Stage};
+use crate::text::{is_date, verb_problem};
 use crate::{DomainError, stage_key};
 
 pub type Answers = Map<String, Value>;
@@ -55,18 +56,13 @@ pub fn validate(stage: &Stage, q: &Question, value: &Value) -> Result<(), Domain
             if s.trim().is_empty() {
                 return if q.required { Err(fail("an answer is required".into())) } else { Ok(()) };
             }
-            if let Some(max) = q.max_length
-                && s.chars().count() > max
-            {
-                return Err(fail(format!("at most {max} characters")));
-            }
             if let Some(pattern) = &q.pattern {
                 let re = regex_lite::Regex::new(pattern).map_err(|e| fail(format!("bad pattern: {e}")))?;
                 if !re.is_match(s) {
                     return Err(fail(format!("\"{s}\" doesn't match {pattern}")));
                 }
             }
-            Ok(())
+            line_problem(q, s.trim()).map_or(Ok(()), |p| Err(fail(p)))
         }
         (QuestionKind::Number, Value::Number(_)) => Ok(()),
         (QuestionKind::Select, Value::String(s)) => {
@@ -82,9 +78,16 @@ pub fn validate(stage: &Stage, q: &Question, value: &Value) -> Result<(), Domain
         (QuestionKind::Multiselect, Value::Array(items)) => {
             for item in items {
                 let s = item.as_str().ok_or_else(|| fail("each choice is a text".into()))?;
-                if !q.options.is_empty() && !q.options.iter().any(|o| o.value == s) {
+                let listed = q.options.iter().any(|o| o.value == s);
+                if !q.options.is_empty() && !listed && !q.extras {
                     return Err(fail(format!("\"{s}\" isn't one of the options")));
                 }
+                if !listed && let Some(p) = line_problem(q, s) {
+                    return Err(fail(p));
+                }
+            }
+            if items.is_empty() && q.required {
+                return Err(fail("choose at least one".into()));
             }
             Ok(())
         }
@@ -94,6 +97,11 @@ pub fn validate(stage: &Stage, q: &Question, value: &Value) -> Result<(), Domain
             }
             if items.is_empty() && q.required {
                 return Err(fail("at least one line is required".into()));
+            }
+            for line in items.iter().filter_map(Value::as_str) {
+                if let Some(p) = line_problem(q, line) {
+                    return Err(fail(p));
+                }
             }
             Ok(())
         }
@@ -121,9 +129,29 @@ pub fn validate(stage: &Stage, q: &Question, value: &Value) -> Result<(), Domain
     }
 }
 
+/// A typed line's problem: too long, not a date, or not starting with a verb.
+fn line_problem(q: &Question, line: &str) -> Option<String> {
+    if let Some(max) = q.max_length
+        && line.chars().count() > max
+    {
+        return Some(format!("keep it short: at most {max} characters, this is {}", line.chars().count()));
+    }
+    match q.format {
+        Some(Format::Date) if !is_date(line) => {
+            Some(format!("\"{line}\" isn't a date: write it as YYYY-MM-DD, like 2027-02-28"))
+        }
+        Some(Format::Verbs) => verb_problem(line),
+        _ => None,
+    }
+}
+
 fn validate_group_item(stage: &Stage, group: &Question, item: &Value) -> Result<(), DomainError> {
     for field in &group.fields {
         let value = item.get(&field.id).cloned().unwrap_or_else(|| field.empty_value());
+        // A field asked only under a condition may be empty: its condition didn't hold.
+        if field.when.is_some() && is_empty(&value) {
+            continue;
+        }
         if field.required || !is_empty(&value) {
             validate(stage, field, &value)?;
         }
@@ -187,6 +215,22 @@ mod tests {
         // An unquoted "Contracts first: …" in YAML is a map, not a line.
         assert!(validate(&s, &s.questions[1], &json!([{"Contracts first": "OpenAPI"}])).is_err());
         assert!(validate(&s, &s.questions[1], &json!([])).is_ok());
+    }
+
+    #[test]
+    fn formats_and_lengths_are_checked() {
+        let s = stage(json!([
+            {"id": "deadline", "type": "text", "message": "?", "format": "date"},
+            {"id": "actions", "type": "list", "message": "?", "format": "verbs", "max_length": 40},
+            {"id": "patterns", "type": "multiselect", "message": "?", "extras": true,
+             "options": [{"value": "pwa", "label": "PWA"}]}
+        ]));
+        assert!(validate(&s, &s.questions[0], &json!("2027-02-28")).is_ok());
+        assert!(validate(&s, &s.questions[0], &json!("no")).is_err());
+        assert!(validate(&s, &s.questions[1], &json!(["books a service"])).is_ok());
+        assert!(validate(&s, &s.questions[1], &json!(["the booking"])).is_err());
+        assert!(validate(&s, &s.questions[1], &json!(["books a service and then a very long tail of words"])).is_err());
+        assert!(validate(&s, &s.questions[2], &json!(["pwa", "Static site"])).is_ok());
     }
 
     #[test]

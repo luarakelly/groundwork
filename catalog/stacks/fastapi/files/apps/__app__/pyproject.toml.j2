@@ -5,6 +5,9 @@ description = "{{ app_title }}: the server"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>={{ v['fastapi'] }}",
+{% if "postgres" in databases %}
+  "psycopg[binary]>={{ v['psycopg'] }}",
+{% endif %}
   "pydantic>={{ v['pydantic'] }}",
   "uvicorn>={{ v['uvicorn'] }}",
 ]

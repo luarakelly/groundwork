@@ -19,6 +19,25 @@ jobs:
   check:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
+{% if "postgres" in databases %}
+    # The PostgreSQL tests run against a real server, the version the project pins.
+    services:
+      postgres:
+        image: postgres:{{ v['postgres'] }}
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d test"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    env:
+      TEST_DATABASE_URL: postgresql://test:test@localhost:5432/test
+{% endif %}
     steps:
       - uses: actions/checkout@{{ v['actions/checkout'] }}
       - uses: extractions/setup-just@{{ v['extractions/setup-just'] }}

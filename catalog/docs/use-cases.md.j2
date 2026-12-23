@@ -1,4 +1,13 @@
 # {{ item.name }}: use cases
+{% if item.scope %}
+
+| The feature's scope | |
+|---|---|
+| **Complexity** | {{ item.scope.complexity | label("feature.complexity") }} |
+| **Size** | {{ item.scope.size | label("feature.size") }} |
+| **Parts it touches** | {{ item.scope.parts | label("feature.parts") }} |
+| **Tools** | {% for t in item.scope.versions %}{{ t.name }} {{ t.version }}{% if not loop.last %}, {% endif %}{% else %}none{% endfor %} |
+{% endif %}
 
 ```mermaid
 flowchart LR

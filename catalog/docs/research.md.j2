@@ -2,10 +2,15 @@
 
 Bounded: it ends when there's enough to make the architectural decisions.
 
-## What we don't know yet
+## What to find out before building
+
+Each question links to searches for videos and articles, to start from.
 
 {% for u in research.unknowns %}
 - {{ u }}
+  - [videos](https://www.youtube.com/results?search_query={{ u | urlencode }}) · [articles](https://www.google.com/search?q={{ u | urlencode }})
+{% else %}
+Nothing named.
 {% endfor %}
 
 ## Patterns that apply

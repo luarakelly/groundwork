@@ -95,6 +95,8 @@ pub fn derive(use_cases: &Value, stories: &Value, mvp: &[String]) -> Result<Vec<
             "use_cases": ucs,
             "actors": actors.iter().map(|(a, id)| json!({"id": id, "name": a})).collect::<Vec<_>>(),
             "stories": [],
+            // Set when the feature was added to an existing project: its own complexity, size and tools.
+            "scope": f.get("scope").cloned().unwrap_or(Value::Null),
         }));
     }
 

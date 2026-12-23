@@ -3,47 +3,80 @@ number: 1
 title: Idea
 intro: >-
   Not to validate the idea, but to define it precisely enough that the next stage can begin: the
-  actions as verbs, the limits, the users.
+  users, the actions as verbs, and the limits.
 questions:
   - id: name
     type: text
     message: What's the project called?
+    explain: The name in the README, the page titles and the documents.
+    example: "Valkeakosken Autohuolto"
     max_length: 60
   - id: slug
     type: text
     message: Its short name, for folders and packages
     help: Lowercase letters, digits and dashes.
+    explain: Used in package names and the repository name; suggested from the name.
+    example: "valkeakosken-autohuolto"
     default_from: { answer: idea.name, filter: slug }
     pattern: "^[a-z][a-z0-9-]*$"
+    max_length: 40
   - id: problem
     type: text
-    message: What problem does it solve, in one sentence?
+    message: What's hard for people today, which this fixes? One sentence, without features.
+    explain: >-
+      The README's opening line. It names the problem, not the solution, so every feature can be
+      judged by whether it helps with it.
+    example: "Customers can't easily find the shop's services and opening hours online, or book without calling."
+    max_length: 200
   - id: roles
     type: group
-    message: Who uses it, and in which role?
+    message: Who uses it
     repeat: true
     item_label: role
     fields:
-      - { id: role, type: text, message: "The role (for example: Engineer)" }
-      - { id: does, type: text, message: "What they do with it" }
+      - id: role
+        type: text
+        message: "A short role name, like Customer or Admin"
+        explain: Roles become the actors in the use cases and their diagrams, so keep them short.
+        example: "Customer"
+        max_length: 30
+      - id: does
+        type: text
+        message: "What they do with it, separated by commas"
+        explain: Each part becomes a core action on the next question, so write them as verbs.
+        example: "finds the shop's information, books a service, reads testimonials, calls the shop"
+        max_length: 200
   - id: actions
     type: list
-    message: "The core actions, as verbs: \"views, edits and deletes their profile\", not \"the profile\""
-    help: One per line. An empty line finishes the list.
+    message: "The core actions, as verbs (from the roles; uncheck, edit or add)"
+    explain: >-
+      The list stage 3 turns into features. A verb keeps each about doing: "books a service", not
+      "the booking".
+    example: "views services and opening hours · books a service time · calls the shop with one tap"
+    suggest: actions
+    format: verbs
+    max_length: 100
   - id: wont_do
     type: list
-    message: What it explicitly won't do
-    help: One per line. An empty line finishes the list.
+    message: What it won't do, so you can say no to requests
+    explain: Each line is a request you'll turn down. It must be checkable, so not "won't be complex".
+    example: "no user accounts · no admin panel · no online payments · one page only"
+    max_length: 100
   - id: scope_rule
     type: text
-    message: "The scope rule: one sentence every feature request is checked against"
-    help: "For example: the Lab only views facilities, and areas are the only thing it creates."
+    message: "One rule every new idea must pass"
+    explain: The sentence you check each feature request against before saying yes.
+    example: "Everything a customer needs fits on one page, and anything interactive opens in a modal."
+    max_length: 200
   - id: app
     type: text
     message: The app's folder name, under apps/
     help: Lowercase letters, digits and dashes.
+    explain: The code lives in apps/<this>/. Short is best.
+    example: "web"
     default: app
     pattern: "^[a-z][a-z0-9-]*$"
+    max_length: 30
 outputs:
   - { template: readme.md.j2, path: README.md, section: true }
   - { template: idea.md.j2, path: docs/idea.md }

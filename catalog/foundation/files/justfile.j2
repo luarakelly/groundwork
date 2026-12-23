@@ -4,6 +4,11 @@
 
 # Windows: PowerShell, allowed to run the pnpm and npm shims (for these shells only)
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+{% if "postgres" in databases %}
+
+# Read .env, so the server and the tests find the database (it's git-ignored: copy .env.example)
+set dotenv-load
+{% endif %}
 
 # List the recipes
 default:
@@ -71,6 +76,13 @@ build:
 {% if recipes['db-migrate'] %}
 
 # --- Database ----------------------------------------------------------------------------------
+{% if recipes['db-up'] %}
+
+# Start PostgreSQL on your machine (Docker), and wait until it's ready
+db-up:
+{% for c in recipes['db-up'] %}    {{ c }}
+{% endfor %}
+{% endif %}
 
 # Apply the pending migrations
 db-migrate:

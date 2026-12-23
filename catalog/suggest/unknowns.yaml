@@ -1,0 +1,63 @@
+# What to find out before building, suggested in stage 2 from the words in your earlier answers.
+# A keyword counts when a word in your answers starts with it ("book" finds "booking"); a strong
+# keyword nearly decides it alone. research.md links each one you keep to video and article searches.
+suggestions:
+  - name: How to embed a booking calendar, and whether it sends the confirmation email itself
+    why: Google Calendar appointment schedules, Calendly and similar
+    strong: [booking, book, appointment, reservation, reserve]
+    keywords: [calendar, schedule, time slot, slot]
+  - name: How to send email from the site, such as confirmations and a contact form
+    strong: [email, e-mail, contact form]
+    keywords: [confirmation, notify, newsletter, message]
+  - name: How to show Google reviews or testimonials, and whether an API key or billing is needed
+    strong: [review, testimonial]
+    keywords: [rating, feedback, comment, stars]
+  - name: How to make the site installable and work offline (a PWA)
+    strong: [pwa, installable, install]
+    keywords: [offline, home screen, mobile app]
+  - name: "Local SEO: structured data for a business, and its Google Business Profile"
+    strong: [seo, search engine]
+    keywords: [google, local, business, company, opening hours, address]
+  - name: How to embed a map with the address and directions
+    strong: [map, directions]
+    keywords: [address, location, find us]
+  - name: Click-to-call and messaging links that work on phones
+    strong: [call, phone, whatsapp]
+    keywords: [one click, one tap, contact]
+  - name: How to take payments, and which provider fits
+    why: Stripe, MobilePay, Paytrail and similar
+    strong: [payment, pay, checkout]
+    keywords: [shop, order, price, deposit]
+  - name: "GDPR: which personal data is stored, the privacy notice, and cookie consent"
+    strong: [gdpr, privacy, cookie, personal data]
+    keywords: [email, name, phone, booking, account, analytics, sensitive-data]
+  - name: Which way to sign users in
+    why: sessions, OAuth, or a provider such as Auth0 or Supabase
+    strong: [login, log in, sign in, signed-in, account]
+    keywords: [password, profile, user]
+    when: { answer: scope.users, contains: signed-in }
+  - name: How to let the owner keep the content up to date without an admin panel
+    why: a headless CMS, a content file in the repository, or a spreadsheet
+    strong: [cms, keep the content, up to date]
+    keywords: [update, maintainer, maintain, content, services they provide, engineer]
+  - name: Analytics that respect privacy
+    why: Plausible, Umami, or the host's own
+    strong: [analytics, statistics, tracking]
+    keywords: [visitors, traffic]
+  - name: "Accessibility: forms, colour contrast and keyboard use (WCAG)"
+    keywords: [form, public, customer, visitors, booking, contact]
+  - name: Page speed and image optimisation (Core Web Vitals)
+    strong: [page speed, fast, performance]
+    keywords: [image, photo, gallery, seo, mobile, phone]
+  - name: How to deploy it, with a custom domain and HTTPS
+    strong: [domain, deploy]
+    keywords: [cloudflare, github-pages, render, railway, ssh, docker-hub, hosting, hosted]
+  - name: Real-time updates (WebSockets or server-sent events)
+    strong: [real-time, realtime, live, chat]
+    keywords: [notification, instant]
+  - name: File uploads and where the files are stored
+    strong: [upload, attachment]
+    keywords: [file, image, photo, document]
+  - name: Search over the content
+    strong: [search]
+    keywords: [filter, find, catalogue, catalog]

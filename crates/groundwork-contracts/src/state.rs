@@ -23,6 +23,9 @@ pub struct ProjectState {
     /// One object per stage id (`use-cases`, as in the stage files).
     #[serde(default)]
     pub answers: Map<String, Value>,
+    /// A stage's answers when you stopped at its review: asked again from there next time.
+    #[serde(default, skip_serializing_if = "Map::is_empty")]
+    pub drafts: Map<String, Value>,
     /// Path → the first 16 hex digits of the SHA-256 of what groundwork last wrote there.
     #[serde(default)]
     pub files: BTreeMap<String, String>,

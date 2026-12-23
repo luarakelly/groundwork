@@ -1,24 +1,47 @@
 """S0: the walking skeleton answers through every layer."""
 
+{% if databases and "sqlite" not in databases %}
+import os
+{% endif %}
 from pathlib import Path
 
+{% if databases and "sqlite" not in databases %}
+import pytest
+{% endif %}
 from fastapi.testclient import TestClient
 
 from {{ app_py }}.config import Config
 from {{ app_py }}.dependencies.container import build_app
+{% if "sqlite" in databases %}
+
+
+def config(tmp_path: Path, client_dist: Path | None = None) -> Config:
+    """A fresh SQLite file per test."""
+    return Config(database_url=f"sqlite:///{tmp_path / 'db' / 'test.db'}", client_dist=client_dist)
+{% elif databases %}
+
+TEST_DATABASE_URL = os.environ.get("TEST_DATABASE_URL", "")
+NEEDS_POSTGRES = "needs PostgreSQL: run just db-up and set TEST_DATABASE_URL (see .env.example)"
+pytestmark = pytest.mark.skipif(not TEST_DATABASE_URL, reason=NEEDS_POSTGRES)
+
+
+def config(tmp_path: Path, client_dist: Path | None = None) -> Config:
+    return Config(database_url=TEST_DATABASE_URL, client_dist=client_dist)
+{% else %}
+
+
+def config(tmp_path: Path, client_dist: Path | None = None) -> Config:
+    return Config(client_dist=client_dist)
+{% endif %}
 
 
 def test_health_reports_ok(tmp_path: Path) -> None:
-{% if stacks.database == "sqlite" %}
-    app = build_app(Config(database_path=tmp_path / "db" / "test.db", client_dist=None))
-{% else %}
-    app = build_app(Config(client_dist=None))
-{% endif %}
+    app = build_app(config(tmp_path))
 
     response = TestClient(app).get("/api/v1/health")
 
     assert response.status_code == 200
-{% if stacks.database %}
+{% if databases %}
     assert response.json() == {"status": "ok", "database": "ok"}
 {% else %}
     assert response.json() == {"status": "ok"}
@@ -29,11 +52,7 @@ def test_the_built_client_is_served_when_present(tmp_path: Path) -> None:
     dist = tmp_path / "dist"
     dist.mkdir()
     (dist / "index.html").write_text("<h1>client</h1>", encoding="utf-8")
-{% if stacks.database == "sqlite" %}
-    app = build_app(Config(database_path=tmp_path / "db" / "test.db", client_dist=dist))
-{% else %}
-    app = build_app(Config(client_dist=dist))
-{% endif %}
+    app = build_app(config(tmp_path, client_dist=dist))
 
     response = TestClient(app).get("/")
 

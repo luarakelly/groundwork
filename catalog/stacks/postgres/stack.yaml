@@ -1,0 +1,15 @@
+# PostgreSQL: a database server, for many writers or several servers. psycopg 3, plain numbered SQL
+# migrations, and the database in Docker on your machine (`just db-up`) and as a service in CI.
+id: postgres
+part: database
+label: PostgreSQL
+fits: [web-app, server]
+requires: [fastapi]
+tools:
+  - { name: psycopg, registry: pypi, version: "3.3.10" }
+  - { name: postgres, registry: none, version: "19" }
+recipes:
+  db-up:
+    - docker compose -f infra/docker/compose.yaml up -d --wait db
+  db-migrate:
+    - uv run --directory apps/{{ app }} python -m {{ app_py }}.adapters.outbound.db.postgres.migrator

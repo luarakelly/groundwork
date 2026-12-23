@@ -1,0 +1,55 @@
+# A feature's own scope, asked when a feature is added to a project that already exists: the
+# project's scope was settled when it started, so these questions are about the feature alone.
+id: feature
+number: 0
+title: A new feature
+intro: >-
+  The feature's own scope, not the project's: how complex and how big it is, which parts of the
+  project it touches, and the tools it needs. Its use cases and stories come next.
+questions:
+  - id: complexity
+    type: select
+    message: How complex is the feature?
+    explain: >-
+      Complexity decides how much design it needs first: a simple feature goes straight to a slice,
+      a complex one gets its use cases and pages worked out before any code.
+    example: "Moderate: a booking modal with a calendar and a confirmation email."
+    options:
+      - { value: simple, label: "Simple: one screen or one endpoint, few rules" }
+      - { value: moderate, label: "Moderate: a few screens, some rules or an outside service" }
+      - { value: complex, label: "Complex: many screens, many rules, several services" }
+    recommended: moderate
+  - id: size
+    type: select
+    message: How big is it?
+    explain: Size in use cases, which become slices. A large feature is often two features.
+    example: "Small: one or two use cases."
+    options:
+      - { value: small, label: "Small: 1-2 use cases" }
+      - { value: medium, label: "Medium: 3-5 use cases" }
+      - { value: large, label: "Large: 6 or more use cases (consider splitting it)" }
+    recommended: small
+  - id: parts
+    type: multiselect
+    extras: true
+    message: Which parts of the project does it touch? (space to choose; type to add)
+    explain: The parts of the stack it changes, so the slices and their tests cover each one.
+    example: "A modal · an outside service"
+    options:
+      - { value: page, label: "A new page" }
+      - { value: modal, label: "A modal" }
+      - { value: endpoint, label: "A server endpoint" }
+      - { value: table, label: "A database table" }
+      - { value: outside-service, label: "An outside service" }
+      - { value: job, label: "A background job" }
+    max_length: 60
+  - id: tools
+    type: list
+    message: The libraries or services it needs. Their current versions are looked up.
+    help: "As a name or with its registry: npm:react-big-calendar, pypi:httpx, crates:chrono."
+    explain: The feature's own tools, beside the project's stack, looked up so it starts on current versions.
+    example: "npm:@fullcalendar/react"
+    required: false
+    max_length: 80
+gate:
+  question: Is this the feature's scope?

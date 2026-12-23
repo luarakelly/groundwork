@@ -16,8 +16,8 @@ flowchart LR
 
 | Part | State | How it was checked |
 |---|---|---|
-| The catalog: stages 0–9, document templates, the foundation, the FastAPI, SQLite and React + Vite + TypeScript stacks, four hosts | written | A Python model of the engine rendered the catalog from [Twinora's answers](../fixtures/answers/twinora.yaml). `just setup` and `just check` passed on four generated projects: client + server + database, client only, server only, and a static site on GitHub Pages. The Docker image of the first one built, and its server answered `/api/v1/health` and served the page. |
-| The Rust program: five crates, `init`, `stage`, `apply`, `status`, `doctor`, `versions`, `catalog outdated` | builds | `just check` passes on Windows and on Linux and Windows in CI: `cargo fmt`, `clippy -D warnings`, 37 unit tests and 4 end-to-end tests of `init`. The Docker job builds the release binary and runs `init` on Twinora's answers. |
+| The catalog: stages 0–9, document templates, the foundation, the FastAPI, SQLite, PostgreSQL and React + Vite + TypeScript stacks, four hosts | written | A Python model of the engine rendered the catalog from [Twinora's answers](../fixtures/answers/twinora.yaml). `just setup` and `just check` passed on four generated projects: client + server + database, client only, server only, and a static site on GitHub Pages. The Docker image of the first one built, and its server answered `/api/v1/health` and served the page. PostgreSQL, and PostgreSQL with SQLite in tests, were checked the same way on 2026-12-23: Twinora generated with each passed `just setup` and `just check` against a real PostgreSQL 19, none of its tests skipped; `just db-up` and `just db-migrate` ran, and the server answered `/api/v1/health` from the database. |
+| The Rust program: five crates, `init`, `stage`, `apply`, `status`, `doctor`, `versions`, `catalog outdated` | builds | `just check` passes on Windows and on Linux and Windows in CI: `cargo fmt`, `clippy -D warnings`, 58 unit tests, 6 end-to-end tests of `init` and 2 tests of the suggestions against the real catalog. The Docker job builds the release binary and runs `init` on Twinora's answers. |
 | A green pipeline for a generated project | done | `groundwork init` ran every stage from [Twinora's answers](../fixtures/answers/twinora.yaml) and its foundation gate end to end: `just setup`, `just check`, the commit, a new private GitHub repository, the push, and a green first pipeline (lint, typecheck, test, build, and the Docker image). |
 | Releases with cargo-dist, JSON Schemas, act | not yet | |
 
@@ -158,8 +158,8 @@ commands (install, build, test, lint, format).
 
 | Order | Stacks |
 |---|---|
-| First (the MVP) | Twinora's: TypeScript with React + Vite, Python with FastAPI, SQLite |
-| Then | PostgreSQL, Node.js + Express, Astro |
+| First (the MVP) | Twinora's: TypeScript with React + Vite, Python with FastAPI, SQLite; then PostgreSQL |
+| Then | Node.js + Express, Astro |
 | Then | JavaScript and Vite without a framework, as variants of the TypeScript and React templates |
 | Last | Rust, Java |
 

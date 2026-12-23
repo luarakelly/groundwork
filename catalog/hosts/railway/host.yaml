@@ -13,4 +13,5 @@ secrets: []
 checklist:
   - "Create a Railway account and a project, then deploy this repository from GitHub."
   - "In the service's settings, turn on Wait for CI, so main is deployed only after the checks pass."
-  - "Add a volume mounted at /data, so the SQLite database survives deploys."
+  - "With SQLite: add a volume mounted at /data, so the database survives deploys."
+  - "With PostgreSQL: add a PostgreSQL database to the project, and set the service's DATABASE_URL variable to ${{Postgres.DATABASE_URL}}."

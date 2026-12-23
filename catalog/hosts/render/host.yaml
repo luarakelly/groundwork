@@ -13,4 +13,5 @@ secrets: []
 checklist:
   - "Create a Render account and connect it to GitHub."
   - "In Render: New → Blueprint, and pick this repository. It reads render.yaml."
-  - "On the free plan the disk is temporary: the SQLite database starts fresh after every deploy or sleep. For data that must last, use a paid plan with a disk, or PostgreSQL."
+  - "With SQLite: on the free plan the disk is temporary, so the database starts fresh after every deploy or sleep. For data that must last, use a paid plan with a disk, or PostgreSQL."
+  - "With PostgreSQL: render.yaml creates the database and gives the server its DATABASE_URL. Check Render's limits for free databases before keeping real data in one."

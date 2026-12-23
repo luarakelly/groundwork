@@ -3,7 +3,7 @@
 use anyhow::{Result, anyhow};
 use groundwork_contracts::Templates;
 use groundwork_domain::labels::Labels;
-use groundwork_domain::text::{article, slug};
+use groundwork_domain::text::{article, slug, url_encode};
 use minijinja::syntax::SyntaxConfig;
 use minijinja::value::Serde;
 use minijinja::{Environment, UndefinedBehavior};
@@ -30,6 +30,7 @@ impl Templates for Minijinja {
         });
         env.add_filter("article", |text: String| -> String { article(&text) });
         env.add_filter("slug", |text: String| -> String { slug(&text) });
+        env.add_filter("urlencode", |text: String| -> String { url_encode(&text) });
 
         env.add_template_owned(name.to_string(), source.to_string()).map_err(|e| anyhow!("{name}: {e:#}"))?;
         let template = env.get_template(name).map_err(|e| anyhow!("{name}: {e:#}"))?;
@@ -62,5 +63,6 @@ mod tests {
         assert_eq!(render("{{ 'engineer' | article }}", json!({})).unwrap(), "an engineer");
         assert_eq!(render("{{ 'Asset details' | slug }}", json!({})).unwrap(), "asset-details");
         assert_eq!(render("{{ x | label('t') }}", json!({"x": "a"})).unwrap(), "a");
+        assert_eq!(render("{{ 'a b' | urlencode }}", json!({})).unwrap(), "a%20b");
     }
 }

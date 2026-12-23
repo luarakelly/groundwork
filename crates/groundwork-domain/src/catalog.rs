@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::stage::{Choice, Stage};
+use crate::suggest::Suggestion;
 
 /// A pinned tool. `catalog outdated` compares `version` with the registry.
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -51,6 +52,10 @@ pub struct Stack {
     /// Stacks that must be chosen with it (SQLite's migrations run in the FastAPI server).
     #[serde(default)]
     pub requires: Vec<String>,
+    /// Stacks whose files and tools come with it: PostgreSQL in production with SQLite in tests
+    /// includes both adapters. Its own recipes replace theirs.
+    #[serde(default)]
+    pub includes: Vec<String>,
     #[serde(default)]
     pub tools: Vec<Tool>,
     #[serde(default)]
@@ -72,6 +77,10 @@ pub struct Catalog {
     /// Hosts stay loosely typed: their templates read whatever fields they need.
     pub hosts: BTreeMap<String, Value>,
     pub foundation: Foundation,
+    /// `catalog/suggest/<name>.yaml`: what `suggest: <name>` offers.
+    pub suggestions: BTreeMap<String, Vec<Suggestion>>,
+    /// `catalog/feature.yaml`: a feature's own scope, asked when one is added to an existing project.
+    pub feature: Option<Stage>,
 }
 
 impl Catalog {
@@ -133,6 +142,7 @@ mod tests {
             reference: None,
             fits: vec!["web-app".into()],
             requires: requires.iter().map(|r| r.to_string()).collect(),
+            includes: vec![],
             tools: vec![],
             recipes: BTreeMap::new(),
         };
@@ -144,6 +154,8 @@ mod tests {
             ]),
             hosts: BTreeMap::new(),
             foundation: Foundation { recipe_order: vec![], tools: vec![] },
+            suggestions: BTreeMap::new(),
+            feature: None,
         };
         assert_eq!(catalog.stacks_for("server", "web-app", &[]).len(), 1);
         assert!(catalog.stacks_for("server", "cli", &[]).is_empty());

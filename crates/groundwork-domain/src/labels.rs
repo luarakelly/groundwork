@@ -15,7 +15,7 @@ pub struct Labels(pub BTreeMap<String, BTreeMap<String, String>>);
 impl Labels {
     pub fn from_catalog(catalog: &Catalog) -> Labels {
         let mut map = BTreeMap::new();
-        for stage in &catalog.stages {
+        for stage in catalog.stages.iter().chain(catalog.feature.as_ref()) {
             collect(&stage_key(&stage.id), &stage.questions, &mut map);
         }
         map.insert("stacks".into(), catalog.stacks.iter().map(|(id, s)| (id.clone(), s.label.clone())).collect());

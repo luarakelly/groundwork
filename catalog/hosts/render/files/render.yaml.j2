@@ -15,3 +15,14 @@ services:
     autoDeployTrigger: checksPass
     previews:
       generation: automatic
+{% if "postgres" in databases %}
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: {{ project.slug }}-db
+          property: connectionString
+
+databases:
+  - name: {{ project.slug }}-db
+    plan: free
+{% endif %}

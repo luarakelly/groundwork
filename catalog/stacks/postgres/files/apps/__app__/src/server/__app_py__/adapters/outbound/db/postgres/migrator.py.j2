@@ -1,0 +1,50 @@
+"""Applies the numbered .sql files in migrations/, each once, in order, each in its own transaction.
+
+`just db-migrate` runs it; the server also runs it when it starts. Two servers starting at once take
+turns (an advisory lock). A migration is never edited after merge: a change is a new file with the
+next number.
+"""
+
+from pathlib import Path
+
+import psycopg
+from psycopg.rows import TupleRow
+
+from {{ app_py }}.adapters.outbound.db.postgres.connection import connect
+from {{ app_py }}.config import load_config
+
+MIGRATIONS_DIR = Path(__file__).parent / "migrations"
+
+# Any fixed number: the lock that makes migrations take turns.
+MIGRATION_LOCK = 4_271_001
+
+
+def apply_migrations(connection: psycopg.Connection[TupleRow], directory: Path = MIGRATIONS_DIR) -> list[str]:
+    """Apply every pending migration. Returns the versions applied now (empty when up to date)."""
+    connection.execute(
+        "CREATE TABLE IF NOT EXISTS schema_migration "
+        "(version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())"
+    )
+    applied_now: list[str] = []
+    for file in sorted(directory.glob("*.sql")):
+        version = file.stem
+        with connection.transaction():
+            connection.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK,))
+            done = connection.execute("SELECT 1 FROM schema_migration WHERE version = %s", (version,))
+            if done.fetchone():
+                continue
+            connection.execute(file.read_bytes())
+            connection.execute("INSERT INTO schema_migration (version) VALUES (%s)", (version,))
+        applied_now.append(version)
+    return applied_now
+
+
+def main() -> None:
+    config = load_config()
+    with connect(config.database_url) as connection:
+        applied = apply_migrations(connection)
+    print(f"Applied: {', '.join(applied)}" if applied else "The database is up to date.")
+
+
+if __name__ == "__main__":
+    main()

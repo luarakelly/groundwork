@@ -1,17 +1,19 @@
 # Scope
 
-Written in stage 0 · Scope, before the idea. Every later stage reads it: a small project gets fewer
-questions and shorter documents.
+Written in stage 0 · Scope, before the idea. Every later stage reads it: a smaller project, or one
+with fewer documents, gets fewer questions.
 
 | | |
 |---|---|
-| **Kind of project** | {{ scope.kind | label("scope.kind") }} |
-| **Who uses it** | {{ scope.users | label("scope.users") }} |
-| **Owner, who approves trade-offs** | {{ scope.owner }} |
-| **Where it runs** | {{ scope.runs | label("scope.runs") }} |
-| **Deadline** | {{ scope.deadline or "none" }} |
-| **Rigour** | {{ scope.rigour | label("scope.rigour") }} |
+| **Complexity** | {{ scope.complexity | label("scope.complexity") }} |
 | **Size** | {{ scope.size | label("scope.size") }} |
+| **Kind** | {{ scope.kind | label("scope.kind") }} |
+| **Database** | {{ scope.database | label("scope.database") if scope.database else "none" }} |
+| **Who uses it** | {{ scope.users | label("scope.users") }} |
+| **Who has the final word** | {{ scope.owner }} |
+| **Published to** | {{ scope.publish | label("scope.publish") }} |
+| **Deadline** | {{ scope.deadline if scope.has_deadline and scope.deadline else "none" }} |
+| **Documents** | {{ scope.rigour | label("scope.rigour") }} |
 
 ## What's risky
 

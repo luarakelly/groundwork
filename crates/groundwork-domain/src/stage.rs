@@ -24,11 +24,12 @@ pub struct Stage {
     pub lookup_versions: Option<String>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum QuestionKind {
     Select,
     Multiselect,
+    #[default]
     Text,
     Number,
     Confirm,
@@ -36,14 +37,43 @@ pub enum QuestionKind {
     Group,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+/// What a text answer, or each line of a list, must look like.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Format {
+    /// A real day, as YYYY-MM-DD.
+    Date,
+    /// Starts with what someone does: `books a service`, not `the booking`.
+    Verbs,
+}
+
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct Question {
     pub id: String,
     #[serde(rename = "type")]
     pub kind: QuestionKind,
     pub message: String,
+    /// One line under the question, always shown.
     #[serde(default)]
     pub help: Option<String>,
+    /// Why the question is asked: shown when you answer `?`.
+    #[serde(default)]
+    pub explain: Option<String>,
+    /// An example answer: shown when you answer `?`.
+    #[serde(default)]
+    pub example: Option<String>,
+    #[serde(default)]
+    pub format: Option<Format>,
+    /// A list or multiselect where you can add your own lines next to the options.
+    #[serde(default)]
+    pub extras: bool,
+    /// Options suggested from your earlier answers: `patterns`, `unknowns` (catalog/suggest/) or
+    /// `actions` (from the roles), each pre-checked when it fits well.
+    #[serde(default)]
+    pub suggest: Option<String>,
+    /// The option recommended from your earlier answers: `database`, `database-stack`, `platform`, `server`, `host`.
+    #[serde(default)]
+    pub recommend: Option<String>,
     #[serde(default)]
     pub options: Vec<Choice>,
     /// `use_cases`, `stories`, `stacks:<part>` or `hosts`: options built from earlier answers or the catalog.
@@ -105,6 +135,9 @@ pub struct Condition {
     pub contains: Option<Value>,
     #[serde(default)]
     pub not_equals: Option<Value>,
+    /// The answer (a list) holds at least one of these.
+    #[serde(default)]
+    pub contains_any: Option<Vec<Value>>,
 }
 
 impl Condition {
@@ -127,6 +160,11 @@ impl Condition {
         }
         if let Some(other) = &self.not_equals
             && value == other
+        {
+            return false;
+        }
+        if let Some(wanted) = &self.contains_any
+            && !matches!(value, Value::Array(items) if wanted.iter().any(|w| items.contains(w)))
         {
             return false;
         }
@@ -195,29 +233,16 @@ mod tests {
         let has = Condition { answer: "x".into(), contains: Some(json!("a")), ..Default::default() };
         assert!(has.holds_for(&json!(["a", "b"])));
         assert!(!has.holds_for(&json!("a")));
+
+        let any =
+            Condition { answer: "x".into(), contains_any: Some(vec![json!("b"), json!("c")]), ..Default::default() };
+        assert!(any.holds_for(&json!(["a", "c"])));
+        assert!(!any.holds_for(&json!(["a"])));
     }
 
     #[test]
     fn unasked_questions_have_empty_values() {
-        let q = |kind, repeat| Question {
-            id: "q".into(),
-            kind,
-            message: String::new(),
-            help: None,
-            options: vec![],
-            options_from: None,
-            recommended: None,
-            default: None,
-            default_from: None,
-            required: true,
-            max_length: None,
-            pattern: None,
-            repeat,
-            item_label: None,
-            fields: vec![],
-            when: None,
-            unique: false,
-        };
+        let q = |kind, repeat| Question { id: "q".into(), kind, repeat, required: true, ..Default::default() };
         assert_eq!(q(QuestionKind::Text, false).empty_value(), json!(""));
         assert_eq!(q(QuestionKind::Confirm, false).empty_value(), Value::Null);
         assert_eq!(q(QuestionKind::List, false).empty_value(), json!([]));

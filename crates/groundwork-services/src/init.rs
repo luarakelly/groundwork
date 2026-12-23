@@ -13,10 +13,11 @@ use groundwork_domain::answers::{Answers, lookup, validate};
 use groundwork_domain::catalog::Catalog;
 use groundwork_domain::labels::Labels;
 use groundwork_domain::stage::Stage;
+use groundwork_domain::text::url_encode;
 use groundwork_domain::{stage_key, tree};
 use serde_json::{Value, json};
 
-use crate::ask::{Scope, ask_stage};
+use crate::ask::{Asked, Scope, ask_stage};
 use crate::catalog::load_catalog;
 use crate::merge::{Report, apply};
 use crate::plan::{build as build_plan, suggested_paths};
@@ -92,7 +93,22 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
             None if stage.tree => json!({}),
             None => {
                 let mut scope = Scope::new(&catalog, &state.answers);
-                ask_stage(prompter, stage, &mut scope)?
+                let draft = state.drafts.get(&stage.id).cloned();
+                match ask_stage(prompter, stage, &mut scope, draft.as_ref())? {
+                    Asked::Saved(answer) => {
+                        state.drafts.remove(&stage.id);
+                        answer
+                    }
+                    Asked::Stopped(draft) => {
+                        state.drafts.insert(stage.id.clone(), draft);
+                        save_state(ports, &state)?;
+                        prompter.say(&format!(
+                            "Your answers to {} are kept. Run groundwork init again to continue from them.",
+                            stage.title
+                        ));
+                        return Ok(outcome);
+                    }
+                }
             }
         };
 
@@ -105,6 +121,9 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
 
         let report = write(ports, &catalog, &mut state, &labels, &today)?;
         prompter.say(&format!("{} · {}: {}", stage.number, stage.title, report.summary()));
+        if stage.id == "research" && !already_passed {
+            say_research_links(prompter, &state.answers[&stage.id]);
+        }
         let stop = !report.conflicts.is_empty();
         for c in &report.conflicts {
             prompter.say(&format!("  conflict in {c}: resolve the markers, then run groundwork apply"));
@@ -124,10 +143,11 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
                 Some("foundation") => foundation_gate(ports, prompter, &state, &stage.id)?,
                 _ => true,
             };
+            // A stage with questions answered its gate at the review; the tree has no review.
             let agreed = passed
                 && match &stage.gate.question {
-                    Some(question) => prompter.confirm(question, true)?,
-                    None => true,
+                    Some(question) if stage.tree => prompter.confirm(question, true)?,
+                    _ => true,
                 };
             if !agreed {
                 save_state(ports, &state)?;
@@ -144,6 +164,21 @@ pub fn init(ports: &Ports, prompter: &mut dyn Prompter, options: &InitOptions) -
     }
     outcome.finished = true;
     Ok(outcome)
+}
+
+/// Where to start finding out each thing research named: a video search and an article search.
+fn say_research_links(prompter: &mut dyn Prompter, research: &Value) {
+    let unknowns: Vec<&str> = research["unknowns"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+    if unknowns.is_empty() {
+        return;
+    }
+    prompter.say("Where to start finding out (also in docs/research.md):");
+    for u in unknowns {
+        let q = url_encode(u);
+        prompter.say(&format!(
+            "  · {u}\n      videos:   https://www.youtube.com/results?search_query={q}\n      articles: https://www.google.com/search?q={q}"
+        ));
+    }
 }
 
 /// Research's tools and the Stack stage's pins get their current versions, once.
@@ -173,7 +208,8 @@ fn look_up_versions(
                 stacks.insert(p.into(), answer.get(p).cloned().unwrap_or(Value::Null));
             }
             let chosen = context::chosen_stacks(catalog, &stacks);
-            let tools: Vec<_> = chosen.iter().flat_map(|s| s.tools.iter()).collect();
+            let tools: Vec<_> =
+                context::with_included(catalog, &chosen).into_iter().flat_map(|s| s.tools.iter()).collect();
             if !offline {
                 prompter.say(&format!("Looking up {} pinned versions…", tools.len()));
             }
@@ -199,7 +235,14 @@ pub fn restage(ports: &Ports, prompter: &mut dyn Prompter, stage_id: &str, offli
         edit_tree(ports, prompter, &catalog, &state, &labels, &today)?
     } else {
         let mut scope = Scope::new(&catalog, &state.answers);
-        ask_stage(prompter, stage, &mut scope)?
+        let previous = state.answers.get(&stage.id).cloned();
+        match ask_stage(prompter, stage, &mut scope, previous.as_ref())? {
+            Asked::Saved(answer) => answer,
+            Asked::Stopped(_) => {
+                prompter.say(&format!("{} is unchanged.", stage.title));
+                return Ok(Report::default());
+            }
+        }
     };
     look_up_versions(ports, prompter, &catalog, stage, &mut answer, offline, &today);
     state.answers.insert(stage.id.clone(), answer);
