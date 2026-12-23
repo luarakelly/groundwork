@@ -1,6 +1,6 @@
 # PostgreSQL in production, SQLite on your machine and in tests: both adapters behind the same port.
-# DATABASE_URL decides which one runs: sqlite:///… or postgresql://…. Each keeps its own migrations,
-# since the two dialects differ: a slice that adds a table writes the migration for both.
+# DATABASE_URL decides which one runs: sqlite:///… or postgresql://…. The migrations are written once,
+# for PostgreSQL, and SQLite runs the same files: each keeps to SQL both understand.
 id: postgres-sqlite
 part: database
 label: "PostgreSQL in production, SQLite on your machine and in tests"

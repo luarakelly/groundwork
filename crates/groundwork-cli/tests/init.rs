@@ -188,6 +188,9 @@ fn both_databases_bring_both_adapters_and_choose_by_url() {
         assert!(dir.join(rel).is_file(), "{rel} is missing");
     }
     assert!(read(&dir, "apps/lab/src/server/lab/dependencies/container.py").contains("open_database"));
+    // One set of migrations, PostgreSQL's: SQLite runs the same files.
+    assert!(!dir.join(format!("{db}/sqlite/migrations")).exists(), "SQLite has no migrations of its own");
+    assert!(read(&dir, &format!("{db}/sqlite/migrator.py")).contains("postgres.migrator import MIGRATIONS_DIR"));
     assert!(read(&dir, ".env.example").contains("DATABASE_URL=sqlite:///data/db/lab.db"));
     assert!(read(&dir, "justfile").contains("lab.adapters.outbound.db.database"));
 }

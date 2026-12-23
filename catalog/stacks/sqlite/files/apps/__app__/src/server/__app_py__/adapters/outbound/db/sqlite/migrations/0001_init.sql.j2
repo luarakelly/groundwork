@@ -1,6 +1,8 @@
+{% if "postgres" not in databases %}
 -- 0001_init: the first migration. Each feature's slices add their tables in the next numbers
 -- (0002_<feature>.sql...), written from the feature's docs/features/<feature>/data-model.md.
 CREATE TABLE app_setting (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+{% endif %}

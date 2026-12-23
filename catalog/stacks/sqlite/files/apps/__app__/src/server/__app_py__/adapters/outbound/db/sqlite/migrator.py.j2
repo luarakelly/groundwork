@@ -1,4 +1,9 @@
 """Applies the numbered .sql files in migrations/, each once, in order, each in its own transaction.
+{% if "postgres" in databases %}
+
+The migrations are PostgreSQL's, written once: SQLite runs the same files on your machine and in tests,
+so each one keeps to SQL both understand (these tests fail on one that doesn't).
+{% endif %}
 
 `just db-migrate` runs it; the server also runs it when it starts. A migration is never edited after merge:
 a change is a new file with the next number.
@@ -8,10 +13,15 @@ import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 
+{% if "postgres" in databases %}
+from {{ app_py }}.adapters.outbound.db.postgres.migrator import MIGRATIONS_DIR
+{% endif %}
 from {{ app_py }}.adapters.outbound.db.sqlite.connection import connect, path_from_url
 from {{ app_py }}.config import load_config
+{% if "postgres" not in databases %}
 
 MIGRATIONS_DIR = Path(__file__).parent / "migrations"
+{% endif %}
 
 
 def apply_migrations(connection: sqlite3.Connection, directory: Path = MIGRATIONS_DIR) -> list[str]:

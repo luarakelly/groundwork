@@ -180,7 +180,9 @@ from the scope:
   its data in a Docker volume. In production it's the host's managed PostgreSQL, on Railway or Render.
 - **Both** when production needs PostgreSQL but your machine and the tests shouldn't need a server.
   The project gets both adapters, and `DATABASE_URL` decides which one runs: `sqlite:///…` or
-  `postgresql://…`. Each adapter keeps its own migrations, because the two dialects differ.
+  `postgresql://…`. The migrations are written once, for PostgreSQL, and SQLite runs the same files,
+  so each one keeps to SQL both understand. The SQLite tests run every migration, so one that SQLite
+  can't run fails `just check`.
 - **The same either way:** the database is an adapter behind repository ports, so switching later
   changes one adapter and one line in the composition root. The app reads one `DATABASE_URL`.
   Migrations are plain, numbered SQL files, run with `just db-migrate`, the same way locally, in CI

@@ -1,5 +1,9 @@
 -- 0001_init: the first migration. Each feature's slices add their tables in the next numbers
 -- (0002_<feature>.sql...), written from the feature's docs/features/<feature>/data-model.md.
+{% if "sqlite" in databases %}
+-- SQLite runs these same files on your machine and in tests: keep to SQL both understand
+-- (TEXT, INTEGER, BOOLEAN, TIMESTAMP DEFAULT CURRENT_TIMESTAMP; no SERIAL, IDENTITY or now()).
+{% endif %}
 CREATE TABLE app_setting (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
